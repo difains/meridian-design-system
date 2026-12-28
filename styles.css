@@ -804,10 +804,8 @@ code, pre { font-family: var(--font-mono); }
 }
 .gallery-preview {
   min-height: 248px;
-  padding: 32px 28px;
-  background-color: var(--surface);
-  background-image: radial-gradient(color-mix(in srgb, var(--fg) 8%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
+  padding: 28px 24px;
+  background-color: var(--surface-elevated);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -816,7 +814,7 @@ code, pre { font-family: var(--font-mono); }
   overflow: hidden;
 }
 .gallery-card:hover .gallery-preview {
-  background-color: color-mix(in srgb, var(--primary-tint) 38%, var(--surface));
+  background-color: color-mix(in srgb, var(--surface) 70%, var(--surface-elevated));
 }
 .gallery-card {
   box-shadow: var(--shadow-xs);
@@ -1211,7 +1209,7 @@ code, pre { font-family: var(--font-mono); }
 }
 
 /* ==========================================================================
-   Studio-Grade Delight Animations & Optics
+   Gallery-Matched Sculptural Delight Effects
    ========================================================================== */
 @property --metal-angle {
   syntax: "<angle>";
@@ -1219,189 +1217,87 @@ code, pre { font-family: var(--font-mono); }
   inherits: false;
 }
 
-/* Gradient Bloom */
-.bloom-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 170px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #060D21;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 18px 40px color-mix(in srgb, var(--primary) 28%, transparent);
+/* 1. Gradient Bloom — Soft Vertical Rounded Pastel-to-Blue Square */
+.bloom-square {
+  width: 152px;
+  height: 176px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 86% 14%, #FFE1B8 0%, rgba(255, 210, 190, 0.72) 28%, transparent 62%),
+    radial-gradient(circle at 18% 82%, #60A5FA 0%, rgba(96, 165, 250, 0.85) 36%, transparent 70%),
+    radial-gradient(circle at 76% 78%, #C4B5FD 0%, rgba(196, 181, 253, 0.85) 38%, transparent 74%),
+    linear-gradient(160deg, #E0D7FF 0%, #93C5FD 55%, #D8B4FE 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 16px 36px rgba(30, 64, 175, 0.14);
+  transition: transform 280ms var(--ease-out), filter 280ms var(--ease-out);
+  animation: bloomBreathe 5.5s ease-in-out infinite alternate;
 }
-.bloom-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(28px);
-  opacity: 0.9;
-  pointer-events: none;
-  animation: bloomDrift 7s ease-in-out infinite alternate;
-}
-.bloom-orb.a {
-  width: 170px; height: 170px;
-  left: -18px; top: -30px;
-  background: radial-gradient(circle, #60A5FA 0%, var(--primary) 58%, transparent 100%);
-}
-.bloom-orb.b {
-  width: 160px; height: 160px;
-  right: -20px; bottom: -40px;
-  background: radial-gradient(circle, #818CF8 0%, #1D4ED8 55%, transparent 100%);
-  animation-delay: -3.5s;
-}
-.bloom-orb.c {
-  width: 120px; height: 120px;
-  left: 42%; top: 18%;
-  background: radial-gradient(circle, #38BDF8 0%, transparent 72%);
-  opacity: 0.65;
-  animation-delay: -1.8s;
-}
-@keyframes bloomDrift {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(18px, 12px) scale(1.14); }
-}
-.bloom-box {
-  position: relative;
-  z-index: 2;
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 10px 30px rgba(0, 0, 0, 0.28);
-  transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out);
-}
-.bloom-stage:hover .bloom-box {
-  transform: scale(1.05);
-  background: rgba(255, 255, 255, 0.18);
+.bloom-square:hover { transform: scale(1.04); filter: saturate(1.12); }
+@keyframes bloomBreathe {
+  0% { background-position: 0% 0%; }
+  100% { filter: hue-rotate(8deg) brightness(1.02); }
 }
 
-/* Metallic Glow (Rotating Iridescent Conic Rim + Chrome Sweep) */
-.metal-glow-wrap {
+/* 2. Metallic Glow — Liquid Chrome / Iridescent Mercury Orb */
+.chrome-orb {
   position: relative;
-  padding: 2px;
-  border-radius: 18px;
-  background: conic-gradient(from var(--metal-angle), #0F172A, #93C5FD, #FFFFFF, #3B82F6, #1E293B, #CBD5E1, #0F172A);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.34), 0 0 28px color-mix(in srgb, var(--primary) 38%, transparent);
-  animation: metalSpin 4.2s linear infinite;
-}
-@keyframes metalSpin {
-  to { --metal-angle: 360deg; }
-}
-.metal-box {
-  position: relative;
-  padding: 18px 34px;
-  border-radius: 16px;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
   overflow: hidden;
-  font-weight: 800;
-  font-size: 16px;
-  letter-spacing: -0.015em;
-  color: #F8FAFC;
-  background:
-    radial-gradient(120% 90% at 20% 0%, rgba(148, 163, 184, 0.28), transparent 55%),
-    linear-gradient(160deg, #1E293B 0%, #090D16 55%, #111827 100%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), inset 0 -1px 1px rgba(147, 197, 253, 0.22);
+  border: 2px solid #0F172A;
+  background: #F1F5F9;
+  box-shadow:
+    inset 0 6px 14px rgba(255, 255, 255, 0.85),
+    inset 0 -10px 22px rgba(15, 23, 42, 0.22),
+    0 14px 32px rgba(15, 23, 42, 0.16);
 }
-.metal-box::after {
+.chrome-orb-swirl {
+  position: absolute;
+  inset: -24%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 64% 48% at 32% 30%, #05070B 0%, #0B0F17 48%, #9A3412 58%, #60A5FA 64%, #F8FAFC 72%, transparent 86%),
+    conic-gradient(from var(--metal-angle), #F8FAFC 0deg, #E2E8F0 55deg, #0F172A 82deg, #7C2D12 96deg, #38BDF8 110deg, #FFFFFF 145deg, #CBD5E1 215deg, #0B1120 250deg, #9A3412 268deg, #93C5FD 282deg, #F8FAFC 360deg);
+  filter: contrast(1.18) saturate(1.15);
+  animation: orbSpin 8s linear infinite;
+}
+.chrome-orb::after {
   content: "";
   position: absolute;
-  inset: -40% -60%;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.42) 50%, transparent 62%);
-  transform: translateX(-60%);
-  animation: metalSheen 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-@keyframes metalSheen {
-  0% { transform: translateX(-60%); }
-  65%, 100% { transform: translateX(60%); }
-}
-.metal-text {
-  position: relative;
-  z-index: 1;
-  background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 65%, #94A3B8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Liquid Glass */
-.liquid-stage {
-  position: relative;
-  width: 100%;
-  height: 170px;
-  border-radius: 18px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
+  border-radius: 50%;
   background:
-    radial-gradient(circle at 18% 25%, #60A5FA, transparent 48%),
-    radial-gradient(circle at 84% 72%, #1E3A8A, transparent 52%),
-    radial-gradient(circle at 55% 15%, #A5B4FC, transparent 42%),
-    linear-gradient(135deg, #0F172A, var(--primary));
+    radial-gradient(circle at 28% 20%, rgba(255,255,255,0.68) 0%, transparent 42%),
+    radial-gradient(circle at 72% 84%, rgba(30,64,175,0.16) 0%, transparent 46%);
+  pointer-events: none;
 }
-.liquid-stage::before {
-  content: "Aa";
-  position: absolute;
-  font-size: 132px;
-  font-weight: 900;
-  letter-spacing: -0.06em;
-  color: rgba(255, 255, 255, 0.24);
-  left: 16px;
-  bottom: -24px;
-  user-select: none;
+@keyframes orbSpin {
+  to { --metal-angle: 360deg; transform: rotate(360deg); }
 }
-.liquid-glass-card {
-  position: relative;
-  z-index: 2;
-  padding: 16px 26px;
-  border-radius: 999px;
-  color: #FFFFFF;
-  background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 100%);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.48);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,0.68),
-    inset 0 -1.5px 2px rgba(15,23,42,0.22),
-    0 16px 36px rgba(15, 23, 42, 0.28);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+
+/* 3. Inline Icon Cycling — Crisp 2-line sentence */
+.cycle-sentence {
+  font-size: 23px;
   font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.48;
+  text-align: center;
+  color: var(--fg);
 }
-
-/* Inline Icon Cycling */
-.icon-cycle-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #FFFFFF;
-  vertical-align: middle;
-  margin: 0 5px;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.cycle-emoji {
+  display: inline-block;
+  font-size: 22px;
+  vertical-align: -2px;
+  margin: 0 2px;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease;
 }
-.icon-cycle-pill.pop { transform: scale(1.18) rotate(-8deg); }
+.cycle-emoji.pop { transform: scale(1.26) rotate(-8deg); }
 
-/* Stamp Stickers */
-.stamp-pad {
+/* 4. Stamp Postage Outline */
+.postage-pad {
   position: relative;
   width: 100%;
-  height: 158px;
-  border-radius: 16px;
-  border: 1.5px dashed var(--border-strong);
-  background: var(--bg);
+  height: 184px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1409,116 +1305,308 @@ code, pre { font-family: var(--font-mono); }
   overflow: hidden;
   user-select: none;
 }
+.postage-outline {
+  transform: rotate(-8deg);
+  color: var(--muted-light);
+  transition: transform 220ms var(--ease-out), color 220ms var(--ease-out);
+  pointer-events: none;
+}
+.postage-pad:hover .postage-outline {
+  transform: rotate(-5deg) scale(1.04);
+  color: var(--primary);
+}
 .stamp-item {
   position: absolute;
   padding: 5px 10px;
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.04em;
   color: #FFFFFF;
   background: var(--primary);
-  box-shadow: 0 6px 14px rgba(15,23,42,0.22), inset 0 1px 0 rgba(255,255,255,0.4);
+  box-shadow: 0 6px 14px rgba(15,23,42,0.2);
   pointer-events: none;
   animation: stampPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes stampPop {
-  from { transform: scale(1.8) rotate(0deg); opacity: 0; }
+  from { transform: scale(1.7); opacity: 0; }
   to { opacity: 1; }
 }
 
-/* Action Morph */
-.morph-wrap {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+/* 5. Action Morph Stage (Bottom-Right FAB) */
+.morph-stage {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
 }
+.morph-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 38%, transparent);
+  transition: transform 200ms var(--ease-out);
+}
+.morph-fab:hover { transform: scale(1.06); }
 .morph-panel {
-  width: 240px;
-  padding: 12px;
+  position: absolute;
+  right: 16px;
+  bottom: 72px;
+  width: 210px;
+  padding: 10px;
   border-radius: 16px;
   background: var(--bg);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transform-origin: top center;
+  gap: 4px;
   animation: toastIn 200ms var(--ease-out);
 }
 .morph-panel[hidden] { display: none; }
 
-/* Glass Floating Tabbar */
-.glass-tabbar {
-  position: relative;
+/* 6. Scroll Morph Floating Bottom Glass Tabbar */
+.morph-tabbar-stage {
+  width: 100%;
+  height: 176px;
+  border-radius: 16px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+}
+.glass-tabbar-v2 {
   display: inline-flex;
-  padding: 5px;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 30px rgba(15,23,42,0.12), inset 0 1px 0 rgba(255,255,255,0.55);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255,255,255,0.75);
+}
+.glass-tabbar-v2 button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 2px;
-}
-.glass-tabbar button {
-  padding: 7px 14px;
+  min-width: 58px;
+  padding: 7px 10px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
-  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  color: var(--fg-secondary);
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
 }
-.glass-tabbar button.active {
+.glass-tabbar-v2 button.active {
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+.tab-badge-dot {
+  position: absolute;
+  top: 4px;
+  right: 11px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 999px;
   background: var(--primary);
   color: #FFFFFF;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 40%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+/* 7. Wide Pill Slider (Thick Rounded Track + Inner White Pill Thumb) */
+.wide-slider-wrap {
+  position: relative;
+  width: 220px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.wide-slider-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 8px;
+  pointer-events: none;
+  position: relative;
+}
+.wide-slider-fill::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 9px;
+  border-radius: 4px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+}
+.wide-slider-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* 8. Liquid Glass Artwork Card */
+.art-liquid-card {
+  position: relative;
+  width: 268px;
+  height: 174px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.art-liquid-card img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.liquid-gen-pill {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.75), 0 10px 26px rgba(15, 23, 42, 0.22);
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.liquid-gen-pill:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 9. Progressive Blur Square Artwork Card */
+.pblur-art-card {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.pblur-art-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pblur-layer {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.pblur-caption {
+  position: absolute;
+  left: 14px; right: 14px; bottom: 13px;
+  z-index: 3;
+  color: #FFFFFF;
+  text-shadow: 0 1px 8px rgba(15, 23, 42, 0.45);
+}
+
+/* 10. Auto-play Dual Cards & Segmented Story Card */
+.story-card {
+  position: relative;
+  width: 240px;
+  height: 162px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.story-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-bars {
+  position: absolute;
+  top: 10px; left: 10px; right: 10px;
+  display: flex; gap: 5px; z-index: 2;
+}
+.story-bars span {
+  flex: 1; height: 3px; border-radius: 99px;
+  background: rgba(255,255,255,0.42);
+  overflow: hidden;
+}
+.story-bars span.done { background: #FFFFFF; }
+.story-bars span.active::after {
+  content: ""; display: block; height: 100%; background: #FFFFFF;
+  animation: pbFill 2.8s linear infinite;
+}
+.story-overlay-head {
+  position: absolute; top: 20px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  color: #FFFFFF; font-size: 12.5px; font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+.playback-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.playback-dot-active {
+  position: relative;
+  width: 26px; height: 6px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+.playback-dot-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  border-radius: 99px;
+  animation: pbFill 2.8s linear infinite;
+}
+@keyframes pbFill {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
 }
 
 /* Completion Check Draw */
-.check-ring {
-  width: 64px; height: 64px;
+.check-ring-solid {
+  width: 52px; height: 52px;
   border-radius: 50%;
-  background: var(--success-soft);
-  color: var(--success);
+  background: var(--primary);
+  color: #FFFFFF;
   display: flex; align-items: center; justify-content: center;
-  position: relative;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 34%, transparent);
 }
-.check-ring svg path {
+.check-ring-solid svg path {
   stroke-dasharray: 28;
   stroke-dashoffset: 0;
-  animation: drawCheck 600ms var(--ease-out);
+  animation: drawCheck 550ms var(--ease-out);
 }
 @keyframes drawCheck {
   from { stroke-dashoffset: 28; }
   to { stroke-dashoffset: 0; }
 }
 
-/* Progressive Blur */
-.pblur-stage {
-  position: relative;
-  width: 248px;
-  height: 152px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: linear-gradient(155deg, #1E3A8A 0%, var(--primary) 48%, #020617 100%);
-  color: #FFFFFF;
-  box-shadow: var(--shadow-md);
-}
-.pblur-art {
-  padding: 18px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: rgba(255,255,255,0.92);
-}
-.pblur-layer {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  pointer-events: none;
-}
-
 /* Burst & Confetti Particles */
-.fx-btn-wrap { position: relative; display: inline-flex; }
 .fx-particle {
   position: fixed;
   width: 8px;
@@ -1559,27 +1647,6 @@ code, pre { font-family: var(--font-mono); }
 @keyframes eqBounce {
   from { height: 4px; }
   to { height: 17px; }
-}
-
-/* Playback Progress Dot */
-.playback-dot-active {
-  position: relative;
-  width: 34px; height: 8px;
-  border-radius: 99px;
-  background: var(--border-strong);
-  overflow: hidden;
-}
-.playback-dot-active::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--primary);
-  border-radius: 99px;
-  animation: pbFill 2.8s linear infinite;
-}
-@keyframes pbFill {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
 }
 
 /* Toast */
