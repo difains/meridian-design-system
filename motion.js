@@ -58,75 +58,70 @@ function initBloomCanvas(canvas) {
   activeRafs.push(requestAnimationFrame(frame));
 }
 
-// 2. Smooth Liquid-Chrome Metallic Orb (Procedural Perlin-like Sine Field)
+// 2. Studio Softbox Reflection Metallic Disc (Bevel + Chromatic Fringe + Rim)
+function smoothStep(low, high, value) {
+  const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
+  return t * t * (3 - 2 * t);
+}
+
+function studioReflection(angle) {
+  return 0.07
+    + 0.80 * smoothStep(-0.24, -0.06, angle)
+    - 0.75 * smoothStep(0.33, 0.41, angle)
+    + 0.82 * smoothStep(0.50, 0.62, angle);
+}
+
 function initChromeOrb(canvas) {
-  const ctx = canvas.getContext('2d');
-  const size = 148;
-  // Render at crisp internal resolution scaled smoothly
-  const res = 112;
-  canvas.width = res;
-  canvas.height = res;
-  const img = ctx.createImageData(res, res);
-  const data = img.data;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+  const size = 160;
+  const res = Math.max(1, Math.min(384, Math.ceil(size * (window.devicePixelRatio || 1))));
+  canvas.width = canvas.height = res;
+  const frame = ctx.createImageData(res, res);
+  const data = frame.data;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let elapsed = 0;
+  let previous = 0;
 
-  let tx = 0, ty = 0, mx = 0, my = 0;
-  canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width - 0.5) * 1.4;
-    ty = ((e.clientY - r.top) / r.height - 0.5) * 1.4;
-  });
-  canvas.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
-
-  const start = performance.now();
-  function frame(now) {
-    if (!canvas.isConnected) return;
-    const t = (now - start) * 0.00075;
-    mx += (tx - mx) * 0.07;
-    my += (ty - my) * 0.07;
-
-    for (let y = 0; y < res; y++) {
-      const ny = (y / res) * 2 - 1;
-      for (let x = 0; x < res; x++) {
-        const nx = (x / res) * 2 - 1;
-        const r2 = nx * nx + ny * ny;
-        const idx = (y * res + x) * 4;
-        if (r2 > 1.0) {
-          data[idx + 3] = 0;
-          continue;
-        }
-        const nz = Math.sqrt(Math.max(0, 1 - r2));
-        // Organic warped liquid bands
-        const u = nx * 1.7 + mx * 0.55;
-        const v = ny * 1.7 + my * 0.55;
-        const warp = Math.sin(u * 1.6 + t * 1.2 + Math.cos(v * 1.4 - t * 0.9))
-                   + Math.cos(v * 1.8 - t * 0.8 + Math.sin(u * 1.3 + t));
-        const band = Math.sin(warp * 2.15 + (nx - ny) * 1.6 + t * 0.7);
-
-        // Subtle chromatic dispersion across R/G/B edges of dark obsidian liquid chrome
-        const rCh = Math.smoothstep ? band : Math.tanh((band + 0.14) * 3.1) * 0.5 + 0.5;
-        const gCh = Math.tanh(band * 3.3) * 0.5 + 0.5;
-        const bCh = Math.tanh((band - 0.14) * 3.1) * 0.5 + 0.5;
-
-        // Crisp spherical Fresnel rim + soft studio top specular
-        const fresnel = Math.pow(1 - nz, 3.2);
-        const spec = Math.pow(Math.max(0, (nx * -0.45 + ny * -0.58 + nz * 0.68)), 10);
-
-        let R = rCh * 238 + spec * 90 + fresnel * 18;
-        let G = gCh * 241 + spec * 90 + fresnel * 26;
-        let B = bCh * 248 + spec * 96 + fresnel * 48;
-
-        // Anti-aliased soft outer edge
-        const edge = Math.min(1, (1 - Math.sqrt(r2)) * 28);
-        data[idx] = Math.min(255, Math.max(0, R));
-        data[idx + 1] = Math.min(255, Math.max(0, G));
-        data[idx + 2] = Math.min(255, Math.max(0, B));
-        data[idx + 3] = Math.round(edge * 255);
+  function draw() {
+    const phase = elapsed * Math.PI / 6000;
+    const drift = Math.sin(phase);
+    const tilt = Math.cos(phase);
+    for (let row = 0; row < res; row++) {
+      const y = (row + 0.5) * 2 / res - 1;
+      for (let col = 0; col < res; col++) {
+        const x = (col + 0.5) * 2 / res - 1;
+        const radius = Math.min(1, x * x + y * y);
+        const bevel = smoothStep(0.68, 1, radius);
+        const bend = x + 0.36 * y * y + 0.27 * drift;
+        const field = 0.8 * y + 0.22 * x + 0.78 * bend * bend
+          - 0.42 + 0.32 * drift + 0.34 * x * tilt + bevel * (0.38 * x - 0.46 * y);
+        const fringe = 0.017 + 0.017 * (1 - radius);
+        const sheen = 15 * (1 - radius) + 12 * bevel;
+        const i = (row * res + col) * 4;
+        data[i] = 241 * studioReflection(field + fringe) + sheen;
+        data[i + 1] = 243 * studioReflection(field) + sheen;
+        data[i + 2] = 249 * studioReflection(field - fringe) + sheen + 4;
+        data[i + 3] = 255;
       }
     }
-    ctx.putImageData(img, 0, 0);
-    activeRafs.push(requestAnimationFrame(frame));
+    ctx.putImageData(frame, 0, 0);
   }
-  activeRafs.push(requestAnimationFrame(frame));
+
+  draw();
+  if (reduceMotion.matches) return;
+
+  function tick(now) {
+    if (!canvas.isConnected) return;
+    if (!previous) previous = now;
+    if (now - previous >= 1000 / 30) {
+      elapsed += now - previous;
+      previous = now;
+      if (!document.hidden) draw();
+    }
+    activeRafs.push(requestAnimationFrame(tick));
+  }
+  activeRafs.push(requestAnimationFrame(tick));
 }
 
 // 3. Sliding Spring Pill Indicator for Glass Tabbar
