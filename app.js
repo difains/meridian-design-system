@@ -4,8 +4,8 @@ import { COMPONENT_CATEGORIES, COMPONENTS, getComponentPrompt, getComponentSnipp
 import { BLOCK_CATEGORIES, BLOCKS } from './data/blocks.js';
 import { DOC_GET_STARTED, DOC_ELEMENTS, DOC_UX } from './data/docs.js';
 import { renderWidgetsGrid } from './previews/widgets.js';
-import { renderComponentPreview } from './previews/components.js?v=20261228e';
-import { initMotion } from './motion.js?v=20261228e';
+import { renderComponentPreview } from './previews/components.js?v=20261228f';
+import { initMotion } from './motion.js?v=20261228f';
 import { renderBlockMarkup } from './previews/blocks.js';
 
 const STORAGE_KEY = 'meridian_ds_state_v1';
@@ -873,6 +873,28 @@ setInterval(() => {
   });
 }, 1700);
 
+const CITY_STAMPS = [
+  { name: 'LONDON', bg: '#1E3A8A', accent: '#DBEAFE', code: 'UK · 180', art: '<path d="M52 102 V46 L56 32 L60 46 V102 Z" fill="#F8FAFC"/><circle cx="56" cy="56" r="4.5" fill="#1E3A8A"/><path d="M22 102 Q38 82 52 102 M60 102 Q74 82 90 102" stroke="#93C5FD" stroke-width="3" fill="none"/>' },
+  { name: 'BERLIN', bg: '#334155', accent: '#FDE68A', code: 'DE · 220', art: '<rect x="26" y="64" width="60" height="8" fill="#F8FAFC"/><rect x="30" y="72" width="6" height="30" fill="#F8FAFC"/><rect x="44" y="72" width="6" height="30" fill="#F8FAFC"/><rect x="58" y="72" width="6" height="30" fill="#F8FAFC"/><rect x="72" y="72" width="6" height="30" fill="#F8FAFC"/><rect x="46" y="54" width="18" height="10" rx="2" fill="#FDE68A"/>' },
+  { name: 'PARIS', bg: '#0F4C81', accent: '#FCA5A5', code: 'FR · 240', art: '<path d="M56 26 L44 102 H52 L56 80 L60 102 H68 Z" fill="#F8FAFC"/><path d="M48 70 H64 M51 54 H61" stroke="#FCA5A5" stroke-width="3"/>' },
+  { name: 'SEOUL', bg: '#1E40AF', accent: '#93C5FD', code: 'KR · 430', art: '<path d="M18 102 Q56 68 94 102 Z" fill="#60A5FA" opacity="0.45"/><rect x="53" y="42" width="6" height="54" fill="#F8FAFC"/><rect x="44" y="48" width="24" height="10" rx="5" fill="#F8FAFC"/><path d="M56 24 V42" stroke="#F8FAFC" stroke-width="2.5"/>' },
+  { name: 'TOKYO', bg: '#991B1B', accent: '#FEE2E2', code: 'JP · 190', art: '<path d="M56 22 L42 102 H49 L56 76 L63 102 H70 Z" fill="#F8FAFC"/><path d="M46 66 H66 M50 48 H62" stroke="#FEE2E2" stroke-width="3"/>' },
+  { name: 'SHANGHAI', bg: '#0F766E', accent: '#CCFBF1', code: 'CN · 260', art: '<rect x="53" y="28" width="6" height="74" fill="#F8FAFC"/><circle cx="56" cy="52" r="9" fill="#CCFBF1"/><circle cx="56" cy="76" r="11" fill="#F8FAFC"/><path d="M56 28 V18" stroke="#F8FAFC" stroke-width="2.4"/>' },
+];
+let stampDeck = [];
+
+function buildCityStampSvg(city) {
+  return `<svg viewBox="0 0 112 134" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="3" y="3" width="106" height="128" rx="4" fill="#FDFBF7" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="11" y="11" width="90" height="112" rx="3" fill="${city.bg}"/>
+    <g opacity="0.95">${city.art}</g>
+    <circle cx="84" cy="28" r="12" fill="none" stroke="${city.accent}" stroke-width="1.4" opacity="0.85"/>
+    <text x="84" y="31" text-anchor="middle" fill="${city.accent}" font-size="6" font-weight="700" font-family="sans-serif">${city.name.slice(0,3)}</text>
+    <text x="16" y="26" fill="${city.accent}" font-size="7.5" font-weight="800" letter-spacing="0.06em" font-family="sans-serif">${city.code}</text>
+    <text x="56" y="116" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" letter-spacing="0.1em" font-family="sans-serif">${city.name}</text>
+  </svg>`;
+}
+
 // Global Click Handler
 document.addEventListener('click', (e) => {
   const t = e.target;
@@ -1002,17 +1024,58 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  const stampPad = t.closest('[data-stamp-pad]');
-  if (stampPad) {
-    const r = stampPad.getBoundingClientRect();
-    const labels = ['GOOD', 'OK!', '★', 'APPROVED', 'NICE', '✓'];
-    const st = document.createElement('span');
-    st.className = 'stamp-item';
-    st.textContent = labels[Math.floor(Math.random() * labels.length)];
-    st.style.left = `${evClamp(e.clientX - r.left - 24, 6, r.width - 68)}px`;
-    st.style.top = `${evClamp(e.clientY - r.top - 14, 6, r.height - 34)}px`;
-    st.style.transform = `rotate(${Math.round((Math.random() - 0.5) * 28)}deg)`;
-    stampPad.appendChild(st);
+  const stampSurface = t.closest('[data-stamp-surface]');
+  if (stampSurface) {
+    const bounds = stampSurface.getBoundingClientRect();
+    const width = Math.min(82 + Math.random() * 18, bounds.width * 0.25);
+    const margin = width * 0.65;
+    const isKb = e.detail === 0;
+    const px = isKb ? bounds.width * (0.2 + Math.random() * 0.6) : e.clientX - bounds.left;
+    const py = isKb ? bounds.height * (0.2 + Math.random() * 0.6) : e.clientY - bounds.top;
+
+    if (!stampDeck.length) {
+      stampDeck = CITY_STAMPS.map((_, i) => i);
+      for (let i = stampDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [stampDeck[i], stampDeck[j]] = [stampDeck[j], stampDeck[i]];
+      }
+    }
+    const city = CITY_STAMPS[stampDeck.pop()];
+    const angle = (Math.random() * 34 - 17).toFixed(1);
+    const xPct = (Math.max(margin, Math.min(bounds.width - margin, px)) / bounds.width) * 100;
+    const yPct = (Math.max(margin, Math.min(bounds.height - margin, py)) / bounds.height) * 100;
+
+    const empty = stampSurface.querySelector('[data-stamp-empty]');
+    if (empty) empty.style.display = 'none';
+    const resetBtn = stampSurface.parentElement?.querySelector('[data-stamp-reset]');
+    if (resetBtn) resetBtn.hidden = false;
+
+    const pos = document.createElement('span');
+    pos.className = 'stamp-position';
+    pos.style.left = `${xPct}%`;
+    pos.style.top = `${yPct}%`;
+    pos.style.width = `${width}px`;
+    const drop = document.createElement('span');
+    drop.className = 'stamp-drop';
+    drop.style.setProperty('--ang', `${angle}deg`);
+    drop.innerHTML = buildCityStampSvg(city);
+    pos.appendChild(drop);
+    stampSurface.appendChild(pos);
+
+    const allStamps = stampSurface.querySelectorAll('.stamp-position');
+    if (allStamps.length > 24) allStamps[0].remove();
+    return;
+  }
+
+  const stampReset = t.closest('[data-stamp-reset]');
+  if (stampReset) {
+    const surface = stampReset.parentElement?.querySelector('[data-stamp-surface]');
+    if (surface) {
+      surface.querySelectorAll('.stamp-position').forEach((n) => n.remove());
+      const empty = surface.querySelector('[data-stamp-empty]');
+      if (empty) empty.style.display = '';
+    }
+    stampReset.hidden = true;
     return;
   }
 
