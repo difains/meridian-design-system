@@ -234,9 +234,9 @@ export function renderComponentPreview(item, lang = 'ko') {
         <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
       </div>`;
     case 'gradient-bloom':
-      return `<div class="bloom-square" title="Gradient Bloom"></div>`;
+      return `<canvas class="bloom-canvas" data-bloom-canvas style="width:152px;height:176px;border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),0 18px 40px rgba(30,64,175,0.16);cursor:pointer"></canvas>`;
     case 'metal-glow':
-      return `<div class="chrome-orb" title="Metallic Glow"><div class="chrome-orb-swirl"></div></div>`;
+      return `<div class="chrome-orb-shell"><canvas class="chrome-orb-canvas" data-chrome-orb></canvas></div>`;
     case 'inline-icon-cycling':
       return `<div class="cycle-sentence">${isKo ? '작은 아이디어' : 'Small ideas'}<span class="cycle-emoji" data-emoji-cycle="a">✨</span>${isKo ? '가 모여<br>더 좋은 경험' : ' build<br>better'}<span class="cycle-emoji" data-emoji-cycle="b">💛</span>${isKo ? '을 만듭니다.' : ' craft.'}</div>`;
     case 'stamp-stickers':
