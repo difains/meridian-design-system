@@ -9,13 +9,13 @@ export const I18N = {
     home: {
       title1: 'Pretendard & 딥 블루 기반',
       title2: '디자인 시스템',
-      desc: '브랜드 토큰 생성부터 83개 UI 컴포넌트, 12개 실전 블록, UX 가이드 문서까지 로그인 없이 바로 편집하고 복사할 수 있는 내부 디자인 시스템 워크스페이스입니다.',
+      desc: '브랜드 토큰 생성부터 83개 UI 컴포넌트, 23개 실전 블록, UX 가이드 문서까지 로그인 없이 바로 편집하고 복사할 수 있는 내부 디자인 시스템 워크스페이스입니다.',
       ctaPrimary: '브랜드 생성기 열기',
       ctaSecondary: '컴포넌트 둘러보기',
       quick: [
         { href: '#/brand', icon: 'palette', title: '브랜드 생성기', desc: '강조색·톤·서체·라운드·아이콘 굵기를 실시간으로 편집하고 CSS/JSON으로 내보내세요.' },
         { href: '#/components', icon: 'layers', title: 'UI 컴포넌트 (83)', desc: '입력·탐색·상태·데이터·즐거움 5개 카테고리 전 항목과 Do/Don\'t 가이드.' },
-        { href: '#/blocks', icon: 'grid', title: 'UI 블록 (12)', desc: '랜딩·계정·업무 화면 패턴을 데스크톱과 모바일 뷰로 즉시 미리보기.' },
+        { href: '#/blocks', icon: 'grid', title: 'UI 블록 (23)', desc: '랜딩·계정·업무 화면 패턴을 데스크톱과 모바일 뷰로 즉시 미리보기.' },
         { href: '#/docs/elements/colors', icon: 'book', title: '문서 & 가이드', desc: '색상·타이포그래피·간격 등 기본 요소 8종과 UX 원칙 문서.' },
       ],
     },
@@ -87,13 +87,13 @@ export const I18N = {
     home: {
       title1: 'Pretendard & Deep Blue',
       title2: 'Design System',
-      desc: 'An unlocked internal workspace featuring a live brand token generator, 83 UI components, 12 practical blocks, and complete UX documentation.',
+      desc: 'An unlocked internal workspace featuring a live brand token generator, 83 UI components, 23 practical blocks, and complete UX documentation.',
       ctaPrimary: 'Open Brand Generator',
       ctaSecondary: 'Explore Components',
       quick: [
         { href: '#/brand', icon: 'palette', title: 'Brand Generator', desc: 'Edit accent hue, tone, fonts, radius, and stroke live and export CSS/JSON tokens.' },
         { href: '#/components', icon: 'layers', title: 'UI Components (83)', desc: 'All 5 categories — Input, Navigation, Status, Data, Delight — with Do/Don\'t rules.' },
-        { href: '#/blocks', icon: 'grid', title: 'UI Blocks (12)', desc: 'Preview Landing, Account, and Work screen patterns on desktop and mobile.' },
+        { href: '#/blocks', icon: 'grid', title: 'UI Blocks (23)', desc: 'Preview Landing, Account, and Work screen patterns on desktop and mobile.' },
         { href: '#/docs/elements/colors', icon: 'book', title: 'Docs & Guides', desc: '8 foundation guides covering colors, typography, spacing, plus UX principles.' },
       ],
     },
