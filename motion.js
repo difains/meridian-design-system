@@ -190,17 +190,68 @@ function initSpringSliders() {
   });
 }
 
-// 6. Magnetic Button Pointer Pull
-function initMagneticButtons() {
-  document.querySelectorAll('[data-mag-btn]').forEach((btn) => {
-    btn.addEventListener('pointermove', (e) => {
-      const r = btn.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) * 0.28;
-      const dy = (e.clientY - (r.top + r.height / 2)) * 0.34;
-      btn.style.transform = `translate(${dx}px, ${dy}px)`;
+// 6. Interactive Thermal Heat Map Canvas
+function initHeatMap(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = 224, h = 158;
+  canvas.width = w;
+  canvas.height = h;
+  let tx = 0.5, ty = 0.5, mx = 0.5, my = 0.5;
+  const stage = canvas.parentElement;
+  stage?.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect();
+    tx = (e.clientX - r.left) / r.width;
+    ty = (e.clientY - r.top) / r.height;
+  });
+  stage?.addEventListener('pointerleave', () => { tx = 0.5; ty = 0.5; });
+
+  const start = performance.now();
+  function frame(now) {
+    if (!canvas.isConnected) return;
+    const t = (now - start) * 0.001;
+    mx += (tx - mx) * 0.08;
+    my += (ty - my) * 0.08;
+    ctx.fillStyle = '#0B1120';
+    ctx.fillRect(0, 0, w, h);
+
+    const spots = [
+      { x: mx, y: my, r: 92, stops: ['#FFFFFF', '#FDE047', '#F97316', '#3B82F6', 'rgba(11,17,32,0)'] },
+      { x: 0.28 + Math.sin(t * 0.7) * 0.14, y: 0.35 + Math.cos(t * 0.6) * 0.14, r: 78, stops: ['#93C5FD', '#1E40AF', 'rgba(11,17,32,0)'] },
+      { x: 0.74 + Math.cos(t * 0.5) * 0.12, y: 0.68 + Math.sin(t * 0.8) * 0.12, r: 74, stops: ['#F472B6', '#4F46E5', 'rgba(11,17,32,0)'] },
+    ];
+    ctx.globalCompositeOperation = 'screen';
+    for (const s of spots) {
+      const g = ctx.createRadialGradient(s.x * w, s.y * h, 0, s.x * w, s.y * h, s.r);
+      s.stops.forEach((c, idx) => g.addColorStop(idx / (s.stops.length - 1), c));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    activeRafs.push(requestAnimationFrame(frame));
+  }
+  activeRafs.push(requestAnimationFrame(frame));
+}
+
+// 7. 3D Perspective Tilt Card with Dynamic Glare
+function initTiltCards() {
+  document.querySelectorAll('[data-tilt-card]').forEach((card) => {
+    const glare = card.querySelector('[data-tilt-glare]');
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 18;
+      const ry = (px - 0.5) * 22;
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
+      if (glare) {
+        glare.style.opacity = '1';
+        glare.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,255,255,0.38), transparent 60%)`;
+      }
     });
-    btn.addEventListener('pointerleave', () => {
-      btn.style.transform = 'translate(0, 0)';
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      if (glare) glare.style.opacity = '0';
     });
   });
 }
@@ -209,8 +260,9 @@ export function initMotion() {
   stopMotionLoops();
   document.querySelectorAll('[data-bloom-canvas]').forEach(initBloomCanvas);
   document.querySelectorAll('[data-chrome-orb]').forEach(initChromeOrb);
+  document.querySelectorAll('[data-heatmap-canvas]').forEach(initHeatMap);
   initSlidingTabbars();
   initLiquidGlassSpec();
   initSpringSliders();
-  initMagneticButtons();
+  initTiltCards();
 }
