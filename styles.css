@@ -1273,24 +1273,71 @@ code, pre { font-family: var(--font-mono); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* 1. Gradient Bloom — Soft Vertical Rounded Pastel-to-Blue Square */
-.bloom-square {
-  width: 152px;
-  height: 176px;
-  border-radius: 20px;
+/* 1. Gradient Bloom — Click-to-spread rose bloom + SVG blurred brush drag */
+.bloom-btn {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 176px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
   background:
-    radial-gradient(circle at 86% 14%, #FFE1B8 0%, rgba(255, 210, 190, 0.72) 28%, transparent 62%),
-    radial-gradient(circle at 18% 82%, #60A5FA 0%, rgba(96, 165, 250, 0.85) 36%, transparent 70%),
-    radial-gradient(circle at 76% 78%, #C4B5FD 0%, rgba(196, 181, 253, 0.85) 38%, transparent 74%),
-    linear-gradient(160deg, #E0D7FF 0%, #93C5FD 55%, #D8B4FE 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 16px 36px rgba(30, 64, 175, 0.14);
-  transition: transform 280ms var(--ease-out), filter 280ms var(--ease-out);
-  animation: bloomBreathe 5.5s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 88% 12%, #ffdcbe, transparent 61%),
+    radial-gradient(ellipse at 12% 87%, #81b9f6, transparent 64%),
+    linear-gradient(125deg, #eed1e9, #bcb4ef 54%, #dcb7df);
+  box-shadow: inset 0 0 0 1px rgb(67 47 96 / 9%);
 }
-.bloom-square:hover { transform: scale(1.04); filter: saturate(1.12); }
-@keyframes bloomBreathe {
-  0% { background-position: 0% 0%; }
-  100% { filter: hue-rotate(8deg) brightness(1.02); }
+[data-theme="dark"] .bloom-btn {
+  background:
+    radial-gradient(ellipse at 88% 12%, #ba818d, transparent 61%),
+    radial-gradient(ellipse at 12% 87%, #506daf, transparent 64%),
+    linear-gradient(125deg, #966d99, #66649d 54%, #8f72a4);
+}
+.bloom-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 32% 34% at var(--bloom-x, 50%) var(--bloom-y, 50%),
+    rgb(102 67 151 / 12%) 0%, rgb(102 67 151 / 8%) 22%, rgb(102 67 151 / 3%) 52%, rgb(102 67 151 / 0%) 100%);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+@media (any-hover: hover) {
+  .bloom-btn:hover::before { opacity: 0.95; }
+}
+.bloom-drop {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #e8acb38f 0% 26%, #e4aab789 38%, #d6a7cc65 58%, #c9a3de30 78%, #c9a3de00 100%);
+}
+.bloom-brush {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: rgb(255 255 255 / 14%);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: blur(8px);
+}
+.bloom-brush-halo {
+  stroke: rgb(255 255 255 / 6%);
+  stroke-width: calc(var(--brush-width, 24px) * 2.5);
+  filter: blur(10px);
+  animation: bloomDiffuse 750ms ease-out both;
+}
+@keyframes bloomDiffuse {
+  from { stroke-width: var(--brush-width, 24px); opacity: 0.25; }
+  to { stroke-width: calc(var(--brush-width, 24px) * 2.5); opacity: 1; }
 }
 
 /* 2. Metallic Glow — Liquid Chrome / Iridescent Mercury Orb */
