@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MERIDIAN Design System</title>
+  <meta name="description" content="Pretendard & Deep Blue 기반 인터랙티브 디자인 시스템 · 브랜드 생성기, UI 컴포넌트, UI 블록, 문서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="#/" class="brand-logo" aria-label="Home">
+          <span class="brand-logo-mark" id="header-symbol"></span>
+          <span class="brand-logo-text" id="header-wordmark">MERIDIAN</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation" id="main-nav"></nav>
+      </div>
+      <div class="header-right">
+        <div class="lang-menu-wrap">
+          <button type="button" class="icon-btn" id="lang-toggle" title="언어 전환" aria-label="Language toggle">
+            <span class="lang-badge" id="lang-label">KO</span>
+          </button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" title="화면 모드 전환" aria-label="Toggle theme"></button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu"></button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav" hidden></div>
+  </header>
+
+  <main id="app" class="app-root"></main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-dialog" id="modal-dialog" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
