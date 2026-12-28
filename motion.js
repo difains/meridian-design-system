@@ -7,55 +7,107 @@ export function stopMotionLoops() {
   activeRafs = [];
 }
 
-// 1. Fluid Pastel-to-Blue Mesh Bloom (Canvas 2D)
-function initBloomCanvas(canvas) {
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.clientWidth || 152;
-  const h = canvas.clientHeight || 176;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
+// 1. Interactive Gradient Bloom (Click Spread + Drag Blurred SVG Brush)
+function initBloomInteractive(card) {
+  let stroke = null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const orbs = [
-    { cx: 0.25, cy: 0.78, r: 0.78, speed: 0.55, ph: 0.2, color: 'rgba(96, 165, 250, 0.92)' },
-    { cx: 0.80, cy: 0.16, r: 0.68, speed: 0.42, ph: 1.8, color: 'rgba(255, 224, 186, 0.92)' },
-    { cx: 0.72, cy: 0.80, r: 0.72, speed: 0.48, ph: 3.1, color: 'rgba(196, 181, 253, 0.90)' },
-    { cx: 0.22, cy: 0.22, r: 0.62, speed: 0.38, ph: 4.5, color: 'rgba(165, 216, 255, 0.85)' },
-  ];
-
-  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
-  canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    tx = (e.clientX - r.left) / r.width;
-    ty = (e.clientY - r.top) / r.height;
-  });
-  canvas.addEventListener('pointerleave', () => { tx = 0.5; ty = 0.5; });
-
-  const start = performance.now();
-  function frame(now) {
-    if (!canvas.isConnected) return;
-    const t = (now - start) / 1000;
-    mx += (tx - mx) * 0.06;
-    my += (ty - my) * 0.06;
-
-    ctx.fillStyle = '#E6E1FF';
-    ctx.fillRect(0, 0, w, h);
-
-    for (const o of orbs) {
-      const x = (o.cx + Math.sin(t * o.speed + o.ph) * 0.14 + (mx - 0.5) * 0.16) * w;
-      const y = (o.cy + Math.cos(t * o.speed * 0.85 + o.ph) * 0.14 + (my - 0.5) * 0.16) * h;
-      const rad = o.r * Math.max(w, h);
-      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
-      g.addColorStop(0, o.color);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    activeRafs.push(requestAnimationFrame(frame));
+  function point(ev) {
+    const r = card.getBoundingClientRect();
+    return {
+      x: (ev.clientX - r.left) * card.clientWidth / r.width,
+      y: (ev.clientY - r.top) * card.clientHeight / r.height,
+    };
   }
-  activeRafs.push(requestAnimationFrame(frame));
+
+  function spread(x, y) {
+    const layer = document.createElement('span');
+    layer.className = 'bloom-drop';
+    layer.setAttribute('aria-hidden', 'true');
+    const d = Math.min(card.clientWidth, card.clientHeight) * 1.05;
+    Object.assign(layer.style, { width: `${d}px`, height: `${d}px`, left: `${x - d / 2}px`, top: `${y - d / 2}px` });
+    card.appendChild(layer);
+    const dur = reduced ? 320 : 1400;
+    const initOff = 100 / dur;
+    if (!reduced) {
+      layer.animate(
+        [
+          { transform: 'scale(.28)', easing: 'cubic-bezier(.2, .6, .6, .83)' },
+          { transform: 'scale(.42)', offset: initOff, easing: 'cubic-bezier(.25, .4, .65, 1)' },
+          { transform: 'scale(1)' },
+        ],
+        { duration: dur },
+      );
+    }
+    const fade = layer.animate(
+      [
+        { opacity: 0 },
+        { opacity: 1, offset: reduced ? 0.08 : initOff },
+        { opacity: 0.9, offset: reduced ? 0.48 : 0.72, easing: 'ease-in-out' },
+        { opacity: 0 },
+      ],
+      { duration: dur },
+    );
+    fade.onfinish = fade.oncancel = () => layer.remove();
+  }
+
+  card.addEventListener('pointerdown', (ev) => {
+    if (!ev.isPrimary || ev.button !== 0) return;
+    const { x, y } = point(ev);
+    card.setPointerCapture(ev.pointerId);
+    stroke = { id: ev.pointerId, x, y, data: `M ${x} ${y}`, path: null, halo: null };
+  });
+
+  card.addEventListener('pointermove', (ev) => {
+    if (!ev.isPrimary) return;
+    const { x, y } = point(ev);
+    if (ev.pointerType !== 'touch') {
+      card.style.setProperty('--bloom-x', `${x}px`);
+      card.style.setProperty('--bloom-y', `${y}px`);
+    }
+    if (!stroke || stroke.id !== ev.pointerId || Math.hypot(x - stroke.x, y - stroke.y) < 3) return;
+    if (!stroke.path) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'bloom-brush');
+      svg.setAttribute('aria-hidden', 'true');
+      const bw = Math.min(card.clientWidth, card.clientHeight) * 0.14;
+      svg.style.setProperty('--brush-width', `${bw}px`);
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('stroke-width', String(bw));
+      const h = document.createElementNS(ns, 'path');
+      h.setAttribute('class', 'bloom-brush-halo');
+      svg.append(h, p);
+      card.appendChild(svg);
+      stroke.path = p;
+      stroke.halo = h;
+    }
+    stroke.data += ` Q ${stroke.x} ${stroke.y} ${(stroke.x + x) / 2} ${(stroke.y + y) / 2}`;
+    const d = `${stroke.data} L ${x} ${y}`;
+    stroke.path.setAttribute('d', d);
+    stroke.halo?.setAttribute('d', d);
+    stroke.x = x;
+    stroke.y = y;
+  });
+
+  function stop(ev) {
+    if (!stroke || stroke.id !== ev.pointerId) return;
+    const s = stroke;
+    stroke = null;
+    const svg = s.path?.ownerSVGElement;
+    if (svg) {
+      const fade = svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 240 : 950, easing: 'ease-out' });
+      fade.onfinish = fade.oncancel = () => svg.remove();
+    } else if (ev.type === 'pointerup') {
+      spread(s.x, s.y);
+    }
+  }
+  card.addEventListener('pointerup', stop);
+  card.addEventListener('pointercancel', stop);
+  card.addEventListener('lostpointercapture', stop);
+  card.addEventListener('click', (ev) => {
+    if (ev.detail === 0) spread(card.clientWidth / 2, card.clientHeight / 2);
+  });
 }
 
 // 2. Studio Softbox Reflection Metallic Disc (Bevel + Chromatic Fringe + Rim)
@@ -190,75 +242,142 @@ function initSpringSliders() {
   });
 }
 
-// 6. Interactive Thermal Heat Map Canvas
+// 6. Grey-to-Thermal Palette Word Heat Map (256-step Neon Lookup Table)
 function initHeatMap(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const w = 224, h = 158;
-  canvas.width = w;
-  canvas.height = h;
-  let tx = 0.5, ty = 0.5, mx = 0.5, my = 0.5;
-  const stage = canvas.parentElement;
-  stage?.addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect();
-    tx = (e.clientX - r.left) / r.width;
-    ty = (e.clientY - r.top) / r.height;
-  });
-  stage?.addEventListener('pointerleave', () => { tx = 0.5; ty = 0.5; });
+  const W = 340, H = 160;
+  canvas.width = W;
+  canvas.height = H;
 
-  const start = performance.now();
-  function frame(now) {
-    if (!canvas.isConnected) return;
-    const t = (now - start) * 0.001;
-    mx += (tx - mx) * 0.08;
-    my += (ty - my) * 0.08;
-    ctx.fillStyle = '#0B1120';
-    ctx.fillRect(0, 0, w, h);
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d');
+  octx.fillStyle = '#000';
+  octx.fillRect(0, 0, W, H);
+  octx.filter = 'blur(9px)';
+  octx.fillStyle = '#fff';
+  octx.font = '800 84px "Pretendard Variable", sans-serif';
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText('BEND', W / 2, H / 2 + 4);
+  const baseData = octx.getImageData(0, 0, W, H).data;
 
-    const spots = [
-      { x: mx, y: my, r: 92, stops: ['#FFFFFF', '#FDE047', '#F97316', '#3B82F6', 'rgba(11,17,32,0)'] },
-      { x: 0.28 + Math.sin(t * 0.7) * 0.14, y: 0.35 + Math.cos(t * 0.6) * 0.14, r: 78, stops: ['#93C5FD', '#1E40AF', 'rgba(11,17,32,0)'] },
-      { x: 0.74 + Math.cos(t * 0.5) * 0.12, y: 0.68 + Math.sin(t * 0.8) * 0.12, r: 74, stops: ['#F472B6', '#4F46E5', 'rgba(11,17,32,0)'] },
-    ];
-    ctx.globalCompositeOperation = 'screen';
-    for (const s of spots) {
-      const g = ctx.createRadialGradient(s.x * w, s.y * h, 0, s.x * w, s.y * h, s.r);
-      s.stops.forEach((c, idx) => g.addColorStop(idx / (s.stops.length - 1), c));
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+  const stops = [
+    [0.0, [255, 150, 225]], [0.14, [255, 90, 190]], [0.24, [255, 50, 60]],
+    [0.36, [255, 150, 40]], [0.46, [255, 228, 100]], [0.58, [120, 215, 255]],
+    [0.72, [40, 120, 245]], [0.88, [12, 44, 150]], [1.0, [6, 18, 80]],
+  ];
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (let i = 0; i < 256; i++) {
+    if (i < 34) { lut[i * 4 + 3] = 0; continue; }
+    const v = 1 - (i - 34) / (255 - 34);
+    let a = stops[0], b = stops[stops.length - 1];
+    for (let s = 0; s < stops.length - 1; s++) {
+      if (v >= stops[s][0] && v <= stops[s + 1][0]) { a = stops[s]; b = stops[s + 1]; break; }
     }
-    ctx.globalCompositeOperation = 'source-over';
-    activeRafs.push(requestAnimationFrame(frame));
+    const f = (v - a[0]) / Math.max(0.001, b[0] - a[0]);
+    lut[i * 4] = a[1][0] + (b[1][0] - a[1][0]) * f;
+    lut[i * 4 + 1] = a[1][1] + (b[1][1] - a[1][1]) * f;
+    lut[i * 4 + 2] = a[1][2] + (b[1][2] - a[1][2]) * f;
+    lut[i * 4 + 3] = 255 * Math.min(1, (i - 34) / 28);
   }
-  activeRafs.push(requestAnimationFrame(frame));
+
+  const out = ctx.createImageData(W, H);
+  let mx = W / 2, my = H / 2, tx = W / 2, ty = H / 2, heat = 0, targetHeat = 0;
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    tx = (e.clientX - r.left) * W / r.width;
+    ty = (e.clientY - r.top) * H / r.height;
+    targetHeat = 1;
+  });
+  canvas.addEventListener('pointerleave', () => { targetHeat = 0; });
+
+  function render() {
+    if (!canvas.isConnected) return;
+    mx += (tx - mx) * 0.14;
+    my += (ty - my) * 0.14;
+    heat += (targetHeat - heat) * 0.08;
+    const d = out.data;
+    const reach2 = 82 * 82;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const gVal = baseData[i];
+        const dx = x - mx, dy = y - my;
+        const wgt = heat * Math.exp(-(dx * dx + dy * dy) / reach2);
+        if (wgt > 0.04) {
+          const idx = Math.min(255, Math.round(gVal * (0.88 + 0.35 * wgt)));
+          const mix = Math.min(1, wgt * 1.4);
+          const ga = Math.min(255, Math.max(0, 255 * (gVal - 70) / 45));
+          d[i] = 150 * (1 - mix) + lut[idx * 4] * mix;
+          d[i + 1] = 150 * (1 - mix) + lut[idx * 4 + 1] * mix;
+          d[i + 2] = 154 * (1 - mix) + lut[idx * 4 + 2] * mix;
+          d[i + 3] = ga * (1 - mix) + lut[idx * 4 + 3] * mix;
+        } else {
+          d[i] = 150; d[i + 1] = 150; d[i + 2] = 154;
+          d[i + 3] = gVal > 70 ? Math.min(255, (gVal - 70) * 5.6) : 0;
+        }
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    activeRafs.push(requestAnimationFrame(render));
+  }
+  activeRafs.push(requestAnimationFrame(render));
 }
 
-// 7. 3D Perspective Tilt Card with Dynamic Glare
+// 7. Frame-rate-independent Damped Spring 3D Tilt Card (Sinks Under Pointer)
 function initTiltCards() {
   document.querySelectorAll('[data-tilt-card]').forEach((card) => {
     const glare = card.querySelector('[data-tilt-glare]');
+    const k = 0.16, d = 0.72;
+    let tx = 0, ty = 0, tl = 0, sx = 0, sy = 0, sl = 0, vx = 0, vy = 0, vl = 0, px = 50, py = 50;
+    let running = false, prev = 0;
+
+    function tick(now) {
+      if (!card.isConnected) { running = false; return; }
+      const dt = prev ? Math.min(2.5, (now - prev) / 16.67) : 1;
+      prev = now;
+      vx = (vx + (tx - sx) * k * dt) * Math.pow(d, dt);
+      vy = (vy + (ty - sy) * k * dt) * Math.pow(d, dt);
+      vl = (vl + (tl - sl) * k * dt) * Math.pow(d, dt);
+      sx += vx * dt; sy += vy * dt; sl += vl * dt;
+
+      // Sinks under pointer (edge moves away)
+      const rx = -sy * 12;
+      const ry = sx * 12;
+      const z = -14 * Math.min(1, Math.max(0, sl));
+      card.style.transform = `perspective(800px) translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      if (glare) {
+        glare.style.opacity = String(Math.min(1, Math.max(0, sl)));
+        glare.style.background = `radial-gradient(circle at ${px}% ${py + 6}%, rgba(0,0,0,0.18), transparent 46%), radial-gradient(circle at ${px}% ${Math.max(0, py - 18)}%, rgba(255,255,255,0.28), transparent 55%)`;
+      }
+      if (Math.abs(tx - sx) < 0.002 && Math.abs(ty - sy) < 0.002 && Math.abs(tl - sl) < 0.004 && Math.abs(vx) < 0.002) {
+        running = false; prev = 0; return;
+      }
+      activeRafs.push(requestAnimationFrame(tick));
+    }
+
+    function kick() {
+      if (!running) { running = true; prev = 0; activeRafs.push(requestAnimationFrame(tick)); }
+    }
+
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - py) * 18;
-      const ry = (px - 0.5) * 22;
-      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
-      if (glare) {
-        glare.style.opacity = '1';
-        glare.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,255,255,0.38), transparent 60%)`;
-      }
+      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      px = ((tx + 1) / 2) * 100;
+      py = ((ty + 1) / 2) * 100;
+      tl = 1;
+      kick();
     });
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-      if (glare) glare.style.opacity = '0';
-    });
+    card.addEventListener('pointerleave', () => { tx = 0; ty = 0; tl = 0; kick(); });
   });
 }
 
 export function initMotion() {
   stopMotionLoops();
-  document.querySelectorAll('[data-bloom-canvas]').forEach(initBloomCanvas);
+  document.querySelectorAll('[data-bloom-btn]').forEach(initBloomInteractive);
   document.querySelectorAll('[data-chrome-orb]').forEach(initChromeOrb);
   document.querySelectorAll('[data-heatmap-canvas]').forEach(initHeatMap);
   initSlidingTabbars();
