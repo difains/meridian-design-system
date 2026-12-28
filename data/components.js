@@ -111,8 +111,8 @@ export const COMPONENTS = [
   c('like-burst', 'delight', '좋아요', 'Like Burst', '클릭 시 파동과 함께 반응하는 좋아요 버튼입니다.', 'Interactive heart burst with live counter.'),
   c('progressive-blur', 'delight', '점진적 블러', 'Progressive Blur', '하단으로 갈수록 자연스럽게 번지는 오버레이 블러입니다.', 'Layered progressive blur fade mask.'),
   c('clap', 'delight', '클랩', 'Clap', '연속 클릭으로 숫자가 누적되는 응원 인터랙션입니다.', 'Cumulative clap counter with spring pop.'),
-  c('magnetic-button', 'delight', '마그네틱 버튼', 'Magnetic Button', '커서 위치에 따라 부드럽게 끌려오는 물리 반응 버튼입니다.', 'Button softly pulled toward the pointer with spring return.'),
-  c('text-shimmer', 'delight', '텍스트 쉬머', 'Text Shimmer', '핵심 문구 위를 은은한 광택이 스쳐 지나가는 로딩/강조 텍스트입니다.', 'Subtle luminous sheen sweeping across headline typography.'),
+  c('heat-map', 'delight', '히트맵', 'Heat Map', '커서 움직임에 반응해 온도 그라데이션이 퍼지는 인터랙티브 히트맵 효과입니다.', 'Interactive thermal glow surface responding smoothly to pointer movement.'),
+  c('tilt-card', 'delight', '틸트 카드', 'Tilt Card', '마우스 위치에 맞춰 3D 원근 기울기와 광택 하이라이트가 움직이는 카드입니다.', '3D perspective tilt card with dynamic specular glare highlight.'),
 ];
 
 export function getComponentPrompt(item) {
