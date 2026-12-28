@@ -195,6 +195,21 @@ function initSpringSliders() {
   });
 }
 
+// 6. Magnetic Button Pointer Pull
+function initMagneticButtons() {
+  document.querySelectorAll('[data-mag-btn]').forEach((btn) => {
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.28;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.34;
+      btn.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    btn.addEventListener('pointerleave', () => {
+      btn.style.transform = 'translate(0, 0)';
+    });
+  });
+}
+
 export function initMotion() {
   stopMotionLoops();
   document.querySelectorAll('[data-bloom-canvas]').forEach(initBloomCanvas);
@@ -202,4 +217,5 @@ export function initMotion() {
   initSlidingTabbars();
   initLiquidGlassSpec();
   initSpringSliders();
+  initMagneticButtons();
 }
