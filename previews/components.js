@@ -234,7 +234,7 @@ export function renderComponentPreview(item, lang = 'ko') {
         <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
       </div>`;
     case 'gradient-bloom':
-      return `<canvas class="bloom-canvas" data-bloom-canvas style="width:152px;height:176px;border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),0 18px 40px rgba(30,64,175,0.16);cursor:pointer"></canvas>`;
+      return `<button type="button" class="bloom-btn" data-bloom-btn aria-label="${isKo ? '색 번짐 재생' : 'Play color bloom'}"></button>`;
     case 'metal-glow':
       return `<span class="metal-disc" style="width:160px" aria-hidden="true">
         <canvas class="metal-surface" data-chrome-orb width="160" height="160"></canvas>
@@ -288,17 +288,14 @@ export function renderComponentPreview(item, lang = 'ko') {
     case 'clap':
       return `<button type="button" data-burst-btn="clap" style="display:inline-flex;align-items:center;gap:7px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Clap">👏 <span class="tabular-nums">0</span></button>`;
     case 'heat-map':
-      return `<div class="heatmap-stage" data-heatmap-stage>
-        <canvas class="heatmap-canvas" data-heatmap-canvas></canvas>
-        <span class="heatmap-label">MERIDIAN</span>
+      return `<div class="heatmap-stage" data-heatmap-stage style="background:transparent;box-shadow:none;width:100%;max-width:340px;height:160px">
+        <canvas class="heatmap-canvas" data-heatmap-canvas aria-label="Heat map"></canvas>
       </div>`;
     case 'tilt-card':
       return `<div class="tilt-wrap" data-tilt-wrap>
-        <div class="tilt-card-3d" data-tilt-card>
+        <div class="tilt-card-3d" data-tilt-card style="width:248px;height:168px;padding:0;background:transparent">
+          <img src="./assets/promenade.jpg" alt="Tilt card artwork" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none" />
           <div class="tilt-glare" data-tilt-glare></div>
-          <div style="font-size:12px;font-weight:700;opacity:0.8">MERIDIAN · 3D</div>
-          <div style="font-size:20px;font-weight:800;margin-top:6px;letter-spacing:-0.02em">${isKo ? '딥 블루 카드' : 'Deep Blue Card'}</div>
-          <div style="font-size:12.5px;opacity:0.82;margin-top:auto">${isKo ? '마우스를 올려 기울여 보세요' : 'Hover to tilt in 3D'}</div>
         </div>
       </div>`;
     case 'completion':
