@@ -793,7 +793,70 @@ function bindDynamicControls() {
     const next = document.getElementById('doc-filter');
     if (next) { next.focus(); next.setSelectionRange(pos, pos); }
   });
+
+  // Signature Canvas Pads
+  document.querySelectorAll('[data-sig-pad]').forEach((canvas) => {
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#1E40AF';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let drawing = false;
+    const pt = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      return [ev.clientX - r.left, ev.clientY - r.top];
+    };
+    canvas.addEventListener('pointerdown', (ev) => {
+      drawing = true;
+      canvas.setPointerCapture(ev.pointerId);
+      const [x, y] = pt(ev);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    });
+    canvas.addEventListener('pointermove', (ev) => {
+      if (!drawing) return;
+      const [x, y] = pt(ev);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+    canvas.addEventListener('pointerup', () => { drawing = false; });
+  });
 }
+
+// Spawn particle burst helper
+function spawnParticles(rect, count = 18, palette = ['#1E40AF', '#3B82F6', '#60A5FA', '#FFFFFF', '#F59E0B', '#93C5FD']) {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'fx-particle';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const dist = 48 + Math.random() * 84;
+    el.style.left = `${cx}px`;
+    el.style.top = `${cy}px`;
+    el.style.background = palette[i % palette.length];
+    el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    el.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 420}deg`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+}
+
+// Inline icon cycling ticker
+const CYCLE_ICONS = ['sparkles', 'palette', 'layers', 'grid', 'heart', 'check'];
+let cycleIdx = 0;
+setInterval(() => {
+  const pills = document.querySelectorAll('[data-icon-cycle]');
+  if (!pills.length) return;
+  cycleIdx = (cycleIdx + 1) % CYCLE_ICONS.length;
+  pills.forEach((p) => {
+    p.innerHTML = icon(CYCLE_ICONS[cycleIdx], 18);
+    p.classList.remove('pop');
+    void p.offsetWidth;
+    p.classList.add('pop');
+  });
+}, 1600);
 
 // Global Click Handler
 document.addEventListener('click', (e) => {
@@ -893,7 +956,74 @@ document.addEventListener('click', (e) => {
     span.textContent = String(Number(span.textContent) + 1);
     return;
   }
+
+  // Upgraded Delight interactive handlers
+  const burstBtn = t.closest('[data-burst-btn]');
+  if (burstBtn) {
+    const span = burstBtn.querySelector('span');
+    span.textContent = String(Number(span.textContent) + 1);
+    const r = burstBtn.getBoundingClientRect();
+    spawnParticles(r, 10, burstBtn.dataset.burstBtn === 'heart' ? ['#EF4444', '#F87171', '#FCA5A5', '#1E40AF'] : ['#1E40AF', '#3B82F6', '#60A5FA', '#F59E0B']);
+    const plus = document.createElement('span');
+    plus.className = 'fx-plus';
+    plus.textContent = '+1';
+    plus.style.left = `${r.left + r.width / 2 - 8}px`;
+    plus.style.top = `${r.top - 6}px`;
+    document.body.appendChild(plus);
+    setTimeout(() => plus.remove(), 680);
+    return;
+  }
+
+  const confBtn = t.closest('[data-confetti-btn]');
+  if (confBtn) {
+    spawnParticles(confBtn.getBoundingClientRect(), 26);
+    showToast(state.lang === 'ko' ? '🎉 축하합니다!' : '🎉 Celebration!');
+    return;
+  }
+
+  const stampPad = t.closest('[data-stamp-pad]');
+  if (stampPad) {
+    const r = stampPad.getBoundingClientRect();
+    const labels = ['GOOD', 'OK!', '★', 'APPROVED', 'NICE', '✓'];
+    const st = document.createElement('span');
+    st.className = 'stamp-item';
+    st.textContent = labels[Math.floor(Math.random() * labels.length)];
+    st.style.left = `${evClamp(e.clientX - r.left - 24, 6, r.width - 68)}px`;
+    st.style.top = `${evClamp(e.clientY - r.top - 14, 6, r.height - 34)}px`;
+    st.style.transform = `rotate(${Math.round((Math.random() - 0.5) * 28)}deg)`;
+    stampPad.appendChild(st);
+    return;
+  }
+
+  const morphBtn = t.closest('[data-morph-toggle]');
+  if (morphBtn) {
+    const panel = morphBtn.nextElementSibling;
+    if (panel) panel.hidden = !panel.hidden;
+    return;
+  }
+
+  const gTab = t.closest('[data-glass-tabs] button');
+  if (gTab) {
+    gTab.parentElement.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+    gTab.classList.add('active');
+    return;
+  }
+
+  const vBtn = t.closest('[data-toggle-voice]');
+  if (vBtn) {
+    vBtn.classList.toggle('recording');
+    return;
+  }
+
+  const sigClear = t.closest('[data-sig-clear]');
+  if (sigClear) {
+    const cv = sigClear.previousElementSibling;
+    cv?.getContext('2d')?.clearRect(0, 0, cv.width, cv.height);
+    return;
+  }
 });
+
+function evClamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 document.addEventListener('change', (e) => {
   const chk = e.target.closest('[data-check-item] input[type="checkbox"]');
