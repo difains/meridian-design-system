@@ -1,0 +1,107 @@
+export const BLOCK_CATEGORIES = [
+  { id: 'landing', ko: '랜딩', en: 'Landing' },
+  { id: 'account', ko: '계정', en: 'Account' },
+  { id: 'work', ko: '업무', en: 'Work' },
+];
+
+export const BLOCKS = [
+  // Landing (4)
+  {
+    id: 'social-proof',
+    cat: 'landing',
+    ko: '소셜 프루프',
+    en: 'Social proof',
+    descKo: '신뢰 지표와 고객사 후기를 균형 있게 배치한 신뢰 섹션입니다.',
+    descEn: 'Trust metrics paired with clean customer testimonials.',
+  },
+  {
+    id: 'feature-explorer',
+    cat: 'landing',
+    ko: '여러 기능 탐색',
+    en: 'Feature explorer',
+    descKo: '좌측 탭 선택에 따라 우측 화면 미리보기가 전환되는 섹션입니다.',
+    descEn: 'Interactive tabs switching live feature previews side by side.',
+  },
+  {
+    id: 'hero',
+    cat: 'landing',
+    ko: '히어로',
+    en: 'Hero',
+    descKo: '강력한 타이포그래피와 단일 핵심 CTA에 집중한 첫 화면입니다.',
+    descEn: 'High-impact opening banner with focused single CTA.',
+  },
+  {
+    id: 'value-prop',
+    cat: 'landing',
+    ko: '가치 제안',
+    en: 'Value proposition',
+    descKo: '제품의 핵심 장점 3가지를 명확한 구조로 요약합니다.',
+    descEn: 'Three concise pillars communicating product value.',
+  },
+  // Account (4)
+  {
+    id: 'sign-in',
+    cat: 'account',
+    ko: '로그인',
+    en: 'Sign in',
+    descKo: '이메일·비밀번호 입력과 SSO 옵션을 갖춘 깔끔한 로그인 카드입니다.',
+    descEn: 'Clean authentication card with email login and SSO.',
+  },
+  {
+    id: 'sign-up',
+    cat: 'account',
+    ko: '가입',
+    en: 'Sign up',
+    descKo: '필수 정보만 단계적으로 받는 회원가입 폼 블록입니다.',
+    descEn: 'Streamlined registration form focusing on essential fields.',
+  },
+  {
+    id: 'notifications',
+    cat: 'account',
+    ko: '알림',
+    en: 'Notifications',
+    descKo: '채널별 알림 수신 설정을 토글로 즉시 관리하는 패널입니다.',
+    descEn: 'Notification preferences matrix driven by live toggles.',
+  },
+  {
+    id: 'settings',
+    cat: 'account',
+    ko: '설정',
+    en: 'Settings',
+    descKo: '프로필·언어·보안 옵션을 정돈한 계정 설정 화면입니다.',
+    descEn: 'Structured workspace account and preference settings.',
+  },
+  // Work (4)
+  {
+    id: 'data-table',
+    cat: 'work',
+    ko: '기본 표',
+    en: 'Data table',
+    descKo: '검색·상태 필터·정렬 컬럼을 포함한 실무 데이터 테이블입니다.',
+    descEn: 'Operational data table with search, status badges, and actions.',
+  },
+  {
+    id: 'dashboard',
+    cat: 'work',
+    ko: '대시보드',
+    en: 'Dashboard',
+    descKo: '핵심 KPI 카드와 추세 차트를 묶은 운영 현황 대시보드입니다.',
+    descEn: 'Executive KPI summary paired with trend chart.',
+  },
+  {
+    id: 'data-flow',
+    cat: 'work',
+    ko: '데이터 플로우',
+    en: 'Data flow',
+    descKo: '수집→가공→배포 파이프라인 단계를 연결한 흐름도입니다.',
+    descEn: 'Connected pipeline nodes visualizing data movement.',
+  },
+  {
+    id: 'journey-flow',
+    cat: 'work',
+    ko: '저니 플로우',
+    en: 'Journey flow',
+    descKo: '사용자 온보딩부터 전환까지의 여정을 단계별로 도식화합니다.',
+    descEn: 'Step-by-step customer journey from discovery to retention.',
+  },
+];
