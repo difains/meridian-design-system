@@ -137,6 +137,61 @@ export function renderBlockMarkup(id, lang = 'ko') {
         ].map(([n, t, d]) => `<div style="padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface)"><div style="font-size:12px;font-weight:800;color:var(--primary)" class="tabular-nums">${n}</div><div style="font-size:16px;font-weight:700;margin-top:4px">${t}</div><div style="font-size:13px;color:var(--muted);margin-top:4px">${d}</div></div>`).join('')}
       </div>`;
 
+    case 'content-gallery':
+      return `<div style="padding:36px 28px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">${[
+        [isKo ? '공공 포털 리뉴얼' : 'Public Portal', 'Web · UX'],
+        [isKo ? '금융 디자인 토큰' : 'Fintech Tokens', 'System'],
+        [isKo ? '관리자 콘솔' : 'Admin Console', 'Dashboard'],
+      ].map(([t, s], i) => `<div style="border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg)"><div style="height:88px;background:linear-gradient(135deg,var(--primary),${['#3B82F6','#1E3A8A','#60A5FA'][i]})"></div><div style="padding:14px"><div style="font-weight:700;font-size:14px">${t}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${s}</div></div></div>`).join('')}</div></div>`;
+
+    case 'how-it-works':
+      return `<div style="padding:40px 28px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px">${[
+        ['01', isKo ? '토큰 설정' : 'Configure', isKo ? '메인 블루와 서체 선택' : 'Pick blue palette & font'],
+        ['02', isKo ? '컴포넌트 조합' : 'Compose', isKo ? '83개 UI 요소 배치' : 'Combine 83 primitives'],
+        ['03', isKo ? '내보내기' : 'Export', isKo ? 'CSS/JSON 즉시 적용' : 'Ship CSS/JSON tokens'],
+      ].map(([n, t, d]) => `<div style="padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface)"><div style="font-size:12px;font-weight:800;color:var(--primary)" class="tabular-nums">STEP ${n}</div><div style="font-weight:700;font-size:16px;margin-top:6px">${t}</div><p style="font-size:13px;color:var(--muted);margin-top:4px">${d}</p></div>`).join('')}</div></div>`;
+
+    case 'pricing':
+      return `<div style="padding:36px 28px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+        <div style="padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--bg)"><div style="font-weight:700">Starter</div><div style="font-size:26px;font-weight:800;margin:8px 0" class="tabular-nums">₩0</div><p style="font-size:13px;color:var(--muted)">${isKo ? '기본 토큰 & 컴포넌트' : 'Core tokens & UI'}</p></div>
+        <div style="padding:22px;border:2px solid var(--primary);border-radius:18px;background:var(--primary-tint)"><div style="font-weight:700;color:var(--primary)">Team</div><div style="font-size:26px;font-weight:800;margin:8px 0" class="tabular-nums">₩29,000</div><p style="font-size:13px;color:var(--muted)">${isKo ? '전 블록 & 무제한 내보내기' : 'All blocks & exports'}</p></div>
+      </div></div>`;
+
+    case 'faq':
+      return `<div style="padding:32px 28px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px">${[
+        [isKo ? 'Pretendard 외 다른 서체도 쓸 수 있나요?' : 'Can I use other fonts?', isKo ? '브랜드 설정 패널에서 디스플레이·본문 서체를 각각 바꿀 수 있습니다.' : 'Yes, switch display and body fonts independently.'],
+        [isKo ? '다크모드 컬러는 자동 생성되나요?' : 'Are dark mode colors automatic?', isKo ? '네, 메인 블루 색상에 맞춰 시맨틱 변수가 자동 조정됩니다.' : 'Yes, semantic variables adapt automatically.'],
+      ].map(([q, a], i) => `<details ${i === 0 ? 'open' : ''} style="border:1px solid var(--border);border-radius:12px;padding:12px 16px;background:var(--bg)"><summary style="font-weight:600;font-size:14px;cursor:pointer">${q}</summary><p style="margin-top:8px;font-size:13.5px;color:var(--muted)">${a}</p></details>`).join('')}</div>`;
+
+    case 'header':
+      return `<div style="padding:20px 28px"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border:1px solid var(--border);border-radius:14px;background:var(--bg)"><strong style="color:var(--primary)">MERIDIAN</strong><div style="display:flex;gap:16px;font-size:13.5px;color:var(--muted)"><span>${isKo ? '브랜드' : 'Brand'}</span><span>${isKo ? '컴포넌트' : 'UI'}</span><span>${isKo ? '문서' : 'Docs'}</span></div><button class="btn btn-primary btn-sm">${isKo ? '시작' : 'Start'}</button></div></div>`;
+
+    case 'footer':
+      return `<div style="padding:32px 28px;background:var(--surface);border-top:1px solid var(--border)"><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;font-size:13px"><div><strong style="color:var(--primary)">MERIDIAN</strong><p style="color:var(--muted);margin-top:6px">Pretendard & Deep Blue Design System</p></div><div><strong>${isKo ? '제품' : 'Product'}</strong><div style="color:var(--muted);margin-top:6px">Brand · UI · Blocks</div></div><div><strong>${isKo ? '리소스' : 'Docs'}</strong><div style="color:var(--muted);margin-top:6px">Tokens · Guides</div></div></div></div>`;
+
+    case 'cohort-retention':
+      return `<div style="padding:28px"><table class="ds-table" style="border:1px solid var(--border);border-radius:12px;overflow:hidden"><thead><tr><th>Cohort</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th></tr></thead><tbody>${[
+        ['12/01', 100, 74, 58, 49],
+        ['12/08', 100, 78, 63, 55],
+        ['12/15', 100, 82, 69, 61],
+      ].map(([w, ...vs]) => `<tr><td class="tabular-nums">${w}</td>${vs.map((v) => `<td class="tabular-nums" style="background:color-mix(in srgb, var(--primary) ${Math.round(v*0.75)}%, transparent);color:${v>65?'#fff':'var(--fg)'};font-weight:600">${v}%</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+    case 'sidebar':
+      return `<div style="display:flex;min-height:200px"><div style="width:190px;border-right:1px solid var(--border);padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:6px"><strong style="color:var(--primary);margin-bottom:8px">MERIDIAN</strong><span style="padding:7px 10px;border-radius:8px;background:var(--primary-tint);color:var(--primary);font-size:13px;font-weight:600">${isKo ? '대시보드' : 'Dashboard'}</span><span style="padding:7px 10px;font-size:13px;color:var(--muted)">${isKo ? '컴포넌트' : 'Components'}</span><span style="padding:7px 10px;font-size:13px;color:var(--muted)">${isKo ? '설정' : 'Settings'}</span></div><div style="flex:1;padding:24px;color:var(--muted);font-size:14px">${isKo ? '메인 콘텐츠 영역' : 'Main workspace area'}</div></div>`;
+
+    case 'kanban':
+      return `<div style="padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${[
+        [isKo ? '할 일' : 'To Do', [isKo ? '아이콘 정리' : 'Audit icons', isKo ? '모바일 검수' : 'Mobile QA']],
+        [isKo ? '진행중' : 'In Progress', [isKo ? '딥 블루 토큰' : 'Blue tokens']],
+        [isKo ? '완료' : 'Done', [isKo ? 'Pretendard 적용' : 'Font setup']],
+      ].map(([col, cards]) => `<div style="padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--border)"><div style="font-size:12.5px;font-weight:700;margin-bottom:8px">${col}</div>${cards.map((c) => `<div style="padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;margin-bottom:6px">${c}</div>`).join('')}</div>`).join('')}</div>`;
+
+    case 'metric-explorer':
+      return `<div style="padding:28px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${isKo ? '월간 전환 지표' : 'Monthly Conversion'}</strong><span class="ds-badge">+14.2%</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[['Sessions','48.2K'],['Signups','3,140'],['Retention','68.4%']].map(([k,v])=>`<div style="padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><div style="font-size:12px;color:var(--muted)">${k}</div><div style="font-size:20px;font-weight:800" class="tabular-nums">${v}</div></div>`).join('')}</div></div>`;
+
+    case 'invoice-studio':
+      return `<div style="padding:28px;max-width:460px;margin:0 auto"><div style="border:1px solid var(--border);border-radius:16px;padding:20px;background:var(--bg)"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><strong>INVOICE #2026-042</strong><span class="ds-badge success">${isKo ? '발행완료' : 'Issued'}</span></div><div style="display:flex;justify-content:space-between;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--border)"><span>${isKo ? '디자인 시스템 구축' : 'Design System Build'}</span><span class="tabular-nums">₩12,000,000</span></div><div style="display:flex;justify-content:space-between;font-weight:800;margin-top:12px"><span>${isKo ? '합계' : 'Total'}</span><span style="color:var(--primary)" class="tabular-nums">₩12,000,000</span></div></div></div>`;
+
     default:
       return `<div style="padding:40px;text-align:center;color:var(--muted)">Preview</div>`;
   }
