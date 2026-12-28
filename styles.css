@@ -1347,44 +1347,108 @@ code, pre { font-family: var(--font-mono); }
 }
 .cycle-emoji.pop { transform: scale(1.26) rotate(-8deg); }
 
-/* 4. Stamp Postage Outline */
-.postage-pad {
+/* 4. Real Serrated Postage Stamp Collector (Deck Shuffle + Spring Drop) */
+.stamp-surface {
   position: relative;
+  display: block;
   width: 100%;
-  height: 184px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: crosshair;
+  height: 200px;
   overflow: hidden;
-  user-select: none;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  cursor: copy;
+  padding: 0;
+  touch-action: manipulation;
+  isolation: isolate;
 }
-.postage-outline {
-  transform: rotate(-8deg);
+.stamp-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100px;
+  height: 124px;
+  transform: translate(-50%, -50%) rotate(-8deg);
   color: var(--muted-light);
-  transition: transform 220ms var(--ease-out), color 220ms var(--ease-out);
   pointer-events: none;
+  transition: transform 240ms var(--ease-out), color 240ms var(--ease-out), opacity 180ms ease;
 }
-.postage-pad:hover .postage-outline {
-  transform: rotate(-5deg) scale(1.04);
+.stamp-surface:hover .stamp-empty {
+  transform: translate(-50%, -50%) rotate(-5deg) scale(1.04);
   color: var(--primary);
 }
-.stamp-item {
+.stamp-outline { display: block; width: 100%; height: 100%; opacity: 0.58; }
+.stamp-empty-add {
   position: absolute;
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #FFFFFF;
-  background: var(--primary);
-  box-shadow: 0 6px 14px rgba(15,23,42,0.2);
-  pointer-events: none;
-  animation: stampPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
 }
-@keyframes stampPop {
-  from { transform: scale(1.7); opacity: 0; }
-  to { opacity: 1; }
+.stamp-position {
+  position: absolute;
+  display: block;
+  aspect-ratio: 315 / 375;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.stamp-drop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.16));
+  animation: stampSpringDrop 380ms cubic-bezier(0.22, 1.48, 0.36, 1) forwards;
+}
+@keyframes stampSpringDrop {
+  0% { opacity: 0; transform: translateY(-18px) scale(1.36) rotate(calc(var(--ang, 0deg) - 7deg)); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--ang, 0deg)); }
+}
+.stamp-reset-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+.stamp-reset-btn:hover { color: var(--fg); border-color: var(--primary); }
+
+/* Magnetic Button & Text Shimmer */
+.mag-btn {
+  transition: transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1), background-color 160ms var(--ease-out);
+  will-change: transform;
+}
+.shimmer-text {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(110deg, #0F172A 15%, #1E40AF 42%, #93C5FD 50%, #1E40AF 58%, #0F172A 85%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmerMove 2.8s linear infinite;
+}
+[data-theme="dark"] .shimmer-text {
+  background: linear-gradient(110deg, #94A3B8 15%, #FFFFFF 45%, #60A5FA 50%, #FFFFFF 55%, #94A3B8 85%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes textShimmerMove {
+  0% { background-position: 200% 0; }
+  100% { background-position: -100% 0; }
 }
 
 /* 5. Action Morph Stage (Bottom-Right FAB) */
