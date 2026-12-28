@@ -4,7 +4,8 @@ import { COMPONENT_CATEGORIES, COMPONENTS, getComponentPrompt, getComponentSnipp
 import { BLOCK_CATEGORIES, BLOCKS } from './data/blocks.js';
 import { DOC_GET_STARTED, DOC_ELEMENTS, DOC_UX } from './data/docs.js';
 import { renderWidgetsGrid } from './previews/widgets.js';
-import { renderComponentPreview } from './previews/components.js?v=20261228d';
+import { renderComponentPreview } from './previews/components.js?v=20261228e';
+import { initMotion } from './motion.js?v=20261228e';
 import { renderBlockMarkup } from './previews/blocks.js';
 
 const STORAGE_KEY = 'meridian_ds_state_v1';
@@ -688,6 +689,7 @@ function render() {
 
   renderModal();
   bindDynamicControls();
+  requestAnimationFrame(() => initMotion());
 }
 
 function bindDynamicControls() {
@@ -1016,8 +1018,9 @@ document.addEventListener('click', (e) => {
 
   const morphBtn = t.closest('[data-morph-toggle]');
   if (morphBtn) {
-    const panel = morphBtn.nextElementSibling;
-    if (panel) panel.hidden = !panel.hidden;
+    const panel = morphBtn.previousElementSibling;
+    const isOpen = morphBtn.classList.toggle('open');
+    if (panel) panel.hidden = !isOpen;
     return;
   }
 
