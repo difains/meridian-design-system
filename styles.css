@@ -1217,6 +1217,60 @@ code, pre { font-family: var(--font-mono); }
   inherits: false;
 }
 
+.chrome-orb-shell {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(145deg, #0F172A, #334155, #0F172A);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.chrome-orb-canvas {
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  display: block;
+}
+.glass-tabbar-v2 {
+  position: relative;
+}
+.glass-active-pill {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 8px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform, width;
+}
+.glass-tabbar-v2 button {
+  position: relative;
+  z-index: 1;
+}
+.glass-tabbar-v2 button.active {
+  background: transparent;
+}
+.morph-fab svg {
+  transition: transform 320ms cubic-bezier(0.32, 1.28, 0.56, 1);
+}
+.morph-fab.open svg {
+  transform: rotate(45deg);
+}
+.morph-panel {
+  transform-origin: bottom right;
+  animation: morphOpen 280ms cubic-bezier(0.32, 1.28, 0.56, 1);
+}
+@keyframes morphOpen {
+  from { opacity: 0; transform: scale(0.72) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
 /* 1. Gradient Bloom — Soft Vertical Rounded Pastel-to-Blue Square */
 .bloom-square {
   width: 152px;
