@@ -4,7 +4,7 @@ import { COMPONENT_CATEGORIES, COMPONENTS, getComponentPrompt, getComponentSnipp
 import { BLOCK_CATEGORIES, BLOCKS } from './data/blocks.js';
 import { DOC_GET_STARTED, DOC_ELEMENTS, DOC_UX } from './data/docs.js';
 import { renderWidgetsGrid } from './previews/widgets.js';
-import { renderComponentPreview } from './previews/components.js?v=20261228c';
+import { renderComponentPreview } from './previews/components.js?v=20261228d';
 import { renderBlockMarkup } from './previews/blocks.js';
 
 const STORAGE_KEY = 'meridian_ds_state_v1';
@@ -794,6 +794,15 @@ function bindDynamicControls() {
     if (next) { next.focus(); next.setSelectionRange(pos, pos); }
   });
 
+  // Wide Pill Slider live fill
+  document.querySelectorAll('[data-wide-slider]').forEach((wrap) => {
+    const inp = wrap.querySelector('.wide-slider-input');
+    const fill = wrap.querySelector('.wide-slider-fill');
+    if (inp && fill) {
+      inp.addEventListener('input', () => { fill.style.width = `${inp.value}%`; });
+    }
+  });
+
   // Signature Canvas Pads
   document.querySelectorAll('[data-sig-pad]').forEach((canvas) => {
     const ctx = canvas.getContext('2d');
@@ -843,20 +852,24 @@ function spawnParticles(rect, count = 18, palette = ['#1E40AF', '#3B82F6', '#60A
   }
 }
 
-// Inline icon cycling ticker
-const CYCLE_ICONS = ['sparkles', 'palette', 'layers', 'grid', 'heart', 'check'];
+// Inline emoji cycling ticker
+const CYCLE_EMOJIS_A = ['✨', '💡', '🚀', '🎨', '⚡'];
+const CYCLE_EMOJIS_B = ['💛', '💙', '🌟', '💎', '🔥'];
 let cycleIdx = 0;
 setInterval(() => {
-  const pills = document.querySelectorAll('[data-icon-cycle]');
-  if (!pills.length) return;
-  cycleIdx = (cycleIdx + 1) % CYCLE_ICONS.length;
-  pills.forEach((p) => {
-    p.innerHTML = icon(CYCLE_ICONS[cycleIdx], 18);
-    p.classList.remove('pop');
-    void p.offsetWidth;
-    p.classList.add('pop');
+  const ea = document.querySelectorAll('[data-emoji-cycle="a"]');
+  const eb = document.querySelectorAll('[data-emoji-cycle="b"]');
+  if (!ea.length && !eb.length) return;
+  cycleIdx = (cycleIdx + 1) % CYCLE_EMOJIS_A.length;
+  ea.forEach((p) => {
+    p.textContent = CYCLE_EMOJIS_A[cycleIdx];
+    p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
   });
-}, 1600);
+  eb.forEach((p) => {
+    p.textContent = CYCLE_EMOJIS_B[cycleIdx];
+    p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+  });
+}, 1700);
 
 // Global Click Handler
 document.addEventListener('click', (e) => {
@@ -961,7 +974,13 @@ document.addEventListener('click', (e) => {
   const burstBtn = t.closest('[data-burst-btn]');
   if (burstBtn) {
     const span = burstBtn.querySelector('span');
-    span.textContent = String(Number(span.textContent) + 1);
+    const cur = Number(span.textContent || 0);
+    span.textContent = String(cur + 1);
+    if (burstBtn.dataset.burstBtn === 'heart') {
+      burstBtn.style.color = '#EF4444';
+      const svg = burstBtn.querySelector('svg path');
+      if (svg) svg.setAttribute('fill', '#EF4444');
+    }
     const r = burstBtn.getBoundingClientRect();
     spawnParticles(r, 10, burstBtn.dataset.burstBtn === 'heart' ? ['#EF4444', '#F87171', '#FCA5A5', '#1E40AF'] : ['#1E40AF', '#3B82F6', '#60A5FA', '#F59E0B']);
     const plus = document.createElement('span');
