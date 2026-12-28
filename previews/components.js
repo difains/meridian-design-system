@@ -287,10 +287,20 @@ export function renderComponentPreview(item, lang = 'ko') {
       return `<button type="button" data-burst-btn="heart" style="display:inline-flex;align-items:center;gap:6px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Like">${icon('heart', 20)} <span class="tabular-nums"></span></button>`;
     case 'clap':
       return `<button type="button" data-burst-btn="clap" style="display:inline-flex;align-items:center;gap:7px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Clap">👏 <span class="tabular-nums">0</span></button>`;
-    case 'magnetic-button':
-      return `<button type="button" class="btn btn-primary btn-pill mag-btn" data-mag-btn>${icon('sparkles', 15)} ${isKo ? '가까이 움직여 보세요' : 'Move closer'}</button>`;
-    case 'text-shimmer':
-      return `<div class="shimmer-text">${isKo ? '생각하는 인터페이스를 만듭니다' : 'Crafting thoughtful interfaces'}</div>`;
+    case 'heat-map':
+      return `<div class="heatmap-stage" data-heatmap-stage>
+        <canvas class="heatmap-canvas" data-heatmap-canvas></canvas>
+        <span class="heatmap-label">MERIDIAN</span>
+      </div>`;
+    case 'tilt-card':
+      return `<div class="tilt-wrap" data-tilt-wrap>
+        <div class="tilt-card-3d" data-tilt-card>
+          <div class="tilt-glare" data-tilt-glare></div>
+          <div style="font-size:12px;font-weight:700;opacity:0.8">MERIDIAN · 3D</div>
+          <div style="font-size:20px;font-weight:800;margin-top:6px;letter-spacing:-0.02em">${isKo ? '딥 블루 카드' : 'Deep Blue Card'}</div>
+          <div style="font-size:12.5px;opacity:0.82;margin-top:auto">${isKo ? '마우스를 올려 기울여 보세요' : 'Hover to tilt in 3D'}</div>
+        </div>
+      </div>`;
     case 'completion':
       return `<div class="check-ring-solid">${icon('check', 26)}</div>`;
     case 'confetti':
