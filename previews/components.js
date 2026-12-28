@@ -7,7 +7,14 @@ function svgChart(kind) {
 
   switch (kind) {
     case 'chart-area':
-      return wrap(`${grad}${grid}<path d="M16,95 C56,78 88,42 132,54 C176,66 210,22 268,26 L268,110 L16,110 Z" fill="url(#cGrad)"/><path d="M16,95 C56,78 88,42 132,54 C176,66 210,22 268,26" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round"/>`);
+      return `<svg viewBox="0 0 320 156" width="100%" style="max-width:320px;height:156px" aria-hidden="true">
+        <defs><linearGradient id="cGradArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0.16"/></linearGradient></defs>
+        <g stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"><line x1="36" y1="20" x2="306" y2="20"/><line x1="36" y1="58" x2="306" y2="58"/><line x1="36" y1="96" x2="306" y2="96"/><line x1="36" y1="130" x2="306" y2="130"/></g>
+        <g fill="var(--muted-light)" font-size="11" text-anchor="end"><text x="28" y="24">450</text><text x="28" y="62">300</text><text x="28" y="100">150</text><text x="28" y="134">0</text></g>
+        <g fill="var(--muted-light)" font-size="11" text-anchor="middle"><text x="36" y="149">5월</text><text x="90" y="149">6월</text><text x="144" y="149">7월</text><text x="198" y="149">8월</text><text x="252" y="149">9월</text><text x="304" y="149">10월</text></g>
+        <path d="M36,104 C68,84 102,80 144,96 C178,108 190,62 218,68 C246,74 268,94 306,42 L306,130 L36,130 Z" fill="url(#cGradArea)"/>
+        <path d="M36,104 C68,84 102,80 144,96 C178,108 190,62 218,68 C246,74 268,94 306,42" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`;
     case 'chart-area-linear':
       return wrap(`${grad}${grid}<path d="M16,98 L68,72 L120,80 L172,38 L220,52 L268,22 L268,110 L16,110 Z" fill="url(#cGrad)"/><path d="M16,98 L68,72 L120,80 L172,38 L220,52 L268,22" fill="none" stroke="var(--primary)" stroke-width="2.4"/>`);
     case 'chart-area-step':
@@ -74,10 +81,14 @@ export function renderComponentPreview(item, lang = 'ko') {
         <button type="button" class="ds-switch on" data-toggle-switch aria-label="on"></button>
         <button type="button" class="ds-switch" data-toggle-switch aria-label="off"></button>
       </div>`;
-    case 'slider':
     case 'slosh-slider':
-      return `<div style="width:100%;max-width:260px">
-        <input type="range" class="range-slider" min="0" max="100" value="64" style="${item.slug === 'slosh-slider' ? 'height:26px;border-radius:14px;' : ''}" />
+      return `<div class="wide-slider-wrap" data-wide-slider>
+        <div class="wide-slider-fill" style="width:68%"></div>
+        <input class="wide-slider-input" type="range" min="10" max="100" value="68" aria-label="Wide slider" />
+      </div>`;
+    case 'slider':
+      return `<div style="width:100%;max-width:240px">
+        <input type="range" class="range-slider" min="0" max="100" value="64" />
       </div>`;
     case 'radio-group':
       return `<div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
@@ -167,14 +178,27 @@ export function renderComponentPreview(item, lang = 'ko') {
         <div style="padding-left:14px;color:var(--muted)">• components.js</div>
       </div>`;
     case 'playback-pagination':
-      return `<div style="display:flex;align-items:center;gap:8px">
-        <span class="playback-dot-active"></span>
-        <span style="width:8px;height:8px;border-radius:99px;background:var(--border-strong)"></span>
-        <span style="width:8px;height:8px;border-radius:99px;background:var(--border-strong)"></span>
-        <span style="width:8px;height:8px;border-radius:99px;background:var(--border-strong)"></span>
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div style="display:flex;gap:8px">
+          <img src="./assets/sailboats.jpg" alt="Slide 1" style="width:108px;height:108px;object-fit:cover;border-radius:10px;box-shadow:var(--shadow-xs)" />
+          <img src="./assets/promenade.jpg" alt="Slide 2" style="width:108px;height:108px;object-fit:cover;border-radius:10px;box-shadow:var(--shadow-xs)" />
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="playback-pill">
+            <span class="playback-dot-active"></span>
+            <span style="width:6px;height:6px;border-radius:99px;background:var(--fg)"></span>
+            <span style="width:6px;height:6px;border-radius:99px;background:var(--muted-light);opacity:0.5"></span>
+            <span style="width:6px;height:6px;border-radius:99px;background:var(--muted-light);opacity:0.5"></span>
+          </div>
+          <span style="width:24px;height:24px;border-radius:99px;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">II</span>
+        </div>
       </div>`;
     case 'segmented-progress':
-      return `<div style="display:flex;gap:6px;width:220px"><span style="flex:1;height:7px;border-radius:99px;background:var(--primary)"></span><span style="flex:1;height:7px;border-radius:99px;background:var(--primary)"></span><span style="flex:1;height:7px;border-radius:99px;background:var(--border-strong)"></span></div>`;
+      return `<div class="story-card">
+        <img src="./assets/sailboats.jpg" alt="Story card" />
+        <div class="story-bars"><span class="done"></span><span class="active"></span><span></span><span></span></div>
+        <div class="story-overlay-head"><span>Meridian · Art</span><span style="font-size:11px">II</span></div>
+      </div>`;
     case 'pagination':
       return `<div style="display:flex;gap:6px"><span class="btn btn-primary btn-sm">1</span><span class="btn btn-outline btn-sm">2</span><span class="btn btn-outline btn-sm">3</span></div>`;
     case 'tag':
@@ -210,43 +234,58 @@ export function renderComponentPreview(item, lang = 'ko') {
         <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
       </div>`;
     case 'gradient-bloom':
-      return `<div class="bloom-stage"><span class="bloom-orb a"></span><span class="bloom-orb b"></span><span class="bloom-orb c"></span><div class="bloom-box">MERIDIAN</div></div>`;
+      return `<div class="bloom-square" title="Gradient Bloom"></div>`;
     case 'metal-glow':
-      return `<div class="metal-glow-wrap"><div class="metal-box"><span class="metal-text">${isKo ? '메탈릭 글로우' : 'Metallic Glow'}</span></div></div>`;
+      return `<div class="chrome-orb" title="Metallic Glow"><div class="chrome-orb-swirl"></div></div>`;
     case 'inline-icon-cycling':
-      return `<div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;text-align:center">${isKo ? '팀의' : 'Build'} <span class="icon-cycle-pill" data-icon-cycle>${icon('sparkles', 18)}</span> ${isKo ? '생산성을 높이다' : 'faster'}</div>`;
+      return `<div class="cycle-sentence">${isKo ? '작은 아이디어' : 'Small ideas'}<span class="cycle-emoji" data-emoji-cycle="a">✨</span>${isKo ? '가 모여<br>더 좋은 경험' : ' build<br>better'}<span class="cycle-emoji" data-emoji-cycle="b">💛</span>${isKo ? '을 만듭니다.' : ' craft.'}</div>`;
     case 'stamp-stickers':
-      return `<div class="stamp-pad" data-stamp-pad><span style="font-size:13px;color:var(--muted);pointer-events:none">${isKo ? '여기를 클릭해 우표 붙이기' : 'Click to place stamp'}</span></div>`;
+      return `<div class="postage-pad" data-stamp-pad>
+        <svg class="postage-outline" width="96" height="118" viewBox="0 0 96 118" fill="none" aria-hidden="true">
+          <path d="M12 6 H84 A6 6 0 0 1 90 12 V106 A6 6 0 0 1 84 112 H12 A6 6 0 0 1 6 106 V12 A6 6 0 0 1 12 6 Z" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <path d="M48 51 V67 M40 59 H56" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>`;
     case 'action-morph':
-      return `<div class="morph-wrap">
-        <button type="button" class="btn btn-primary btn-pill" data-morph-toggle>${icon('plus', 15)} ${isKo ? '빠른 작업' : 'Quick action'}</button>
+      return `<div class="morph-stage">
         <div class="morph-panel" hidden>
-          <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start" data-toast="${isKo ? '새 토큰 추가' : 'New token'}">${icon('palette', 14)} ${isKo ? '새 컬러 토큰' : 'New color token'}</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start" data-toast="${isKo ? '새 컬러 토큰 추가' : 'New color token'}">${icon('palette', 14)} ${isKo ? '새 컬러 토큰' : 'New color token'}</button>
           <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start" data-toast="${isKo ? '컴포넌트 복제' : 'Duplicate UI'}">${icon('layers', 14)} ${isKo ? '컴포넌트 복제' : 'Duplicate UI'}</button>
         </div>
+        <button type="button" class="morph-fab" data-morph-toggle aria-label="Expand panel">${icon('plus', 22)}</button>
       </div>`;
     case 'glass-tabbar':
-      return `<div class="glass-tabbar" data-glass-tabs>
-        <button type="button" class="active">${isKo ? '홈' : 'Home'}</button>
-        <button type="button">${isKo ? '탐색' : 'Explore'}</button>
-        <button type="button">${isKo ? '보관함' : 'Saved'}</button>
+      return `<div class="morph-tabbar-stage">
+        <div class="glass-tabbar-v2" data-glass-tabs>
+          <button type="button" class="active">${icon('home', 18)}<span>${isKo ? '홈' : 'Home'}</span></button>
+          <button type="button">${icon('search', 18)}<span>${isKo ? '탐색' : 'Explore'}</span></button>
+          <button type="button"><span class="tab-badge-dot">3</span>${icon('folder', 18)}<span>${isKo ? '저장' : 'Saved'}</span></button>
+          <button type="button">${icon('user', 18)}<span>${isKo ? '프로필' : 'Profile'}</span></button>
+        </div>
       </div>`;
     case 'liquid-glass':
-      return `<div class="liquid-stage"><div class="liquid-glass-card">${icon('sparkles', 18)} <span>Liquid Glass</span></div></div>`;
+      return `<div class="art-liquid-card">
+        <img src="./assets/sailboats.jpg" alt="Sailboats" />
+        <button type="button" class="liquid-gen-pill" data-toast="${isKo ? 'Liquid Glass 생성 완료' : 'Generated!'}">Generate</button>
+      </div>`;
     case 'like-burst':
-      return `<button type="button" class="btn btn-outline btn-pill" data-burst-btn="heart" style="gap:7px">${icon('heart', 16)} <span class="tabular-nums">24</span></button>`;
+      return `<button type="button" data-burst-btn="heart" style="display:inline-flex;align-items:center;gap:6px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Like">${icon('heart', 20)} <span class="tabular-nums"></span></button>`;
     case 'clap':
-      return `<button type="button" class="btn btn-primary btn-pill" data-burst-btn="clap" style="gap:7px">👏 <span class="tabular-nums">12</span></button>`;
+      return `<button type="button" data-burst-btn="clap" style="display:inline-flex;align-items:center;gap:7px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Clap">👏 <span class="tabular-nums">0</span></button>`;
     case 'completion':
-      return `<div class="check-ring">${icon('check', 30)}</div>`;
+      return `<div class="check-ring-solid">${icon('check', 26)}</div>`;
     case 'confetti':
       return `<button type="button" class="btn btn-primary btn-pill" data-confetti-btn>🎉 ${isKo ? '완료 축하 터뜨리기' : 'Launch confetti'}</button>`;
     case 'progressive-blur':
-      return `<div class="pblur-stage">
-        <div class="pblur-art"><strong>Deep Blue Optics</strong><p style="margin-top:6px;opacity:0.85">Pretendard Variable · 1.55 line height · multi-layer blur mask fading cleanly to the edge.</p></div>
-        <div class="pblur-layer" style="height:78px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);background:linear-gradient(transparent,rgba(2,6,23,0.18))"></div>
-        <div class="pblur-layer" style="height:50px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:linear-gradient(transparent,rgba(2,6,23,0.34))"></div>
-        <div class="pblur-layer" style="height:28px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:linear-gradient(transparent,rgba(2,6,23,0.52))"></div>
+      return `<div class="pblur-art-card">
+        <img src="./assets/promenade.jpg" alt="Mediterranean promenade" />
+        <div class="pblur-layer" style="height:86px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);background:linear-gradient(transparent,rgba(15,23,42,0.12))"></div>
+        <div class="pblur-layer" style="height:60px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:linear-gradient(transparent,rgba(15,23,42,0.28))"></div>
+        <div class="pblur-layer" style="height:36px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:linear-gradient(transparent,rgba(15,23,42,0.44))"></div>
+        <div class="pblur-caption">
+          <div style="font-size:14.5px;font-weight:700">${isKo ? '니스의 느린 오후' : 'Slow afternoon'}</div>
+          <div style="font-size:11.5px;opacity:0.92;margin-top:2px">${isKo ? '바닷바람 따라 걷는 해안 산책.' : 'Walk along the sunlit coast.'}</div>
+        </div>
       </div>`;
     default:
       return `<div class="surface-card" style="padding:18px 24px;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--primary)">${icon('sparkles', 20)} <span>${isKo ? item.ko : item.en}</span></div>`;
