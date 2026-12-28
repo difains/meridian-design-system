@@ -4,8 +4,8 @@ import { COMPONENT_CATEGORIES, COMPONENTS, getComponentPrompt, getComponentSnipp
 import { BLOCK_CATEGORIES, BLOCKS } from './data/blocks.js';
 import { DOC_GET_STARTED, DOC_ELEMENTS, DOC_UX } from './data/docs.js';
 import { renderWidgetsGrid } from './previews/widgets.js';
-import { renderComponentPreview } from './previews/components.js?v=20261228f';
-import { initMotion } from './motion.js?v=20261228f';
+import { renderComponentPreview } from './previews/components.js?v=20261228g';
+import { initMotion } from './motion.js?v=20261228g';
 import { renderBlockMarkup } from './previews/blocks.js';
 
 const STORAGE_KEY = 'meridian_ds_state_v1';
