@@ -9,12 +9,12 @@ export const I18N = {
     home: {
       title1: 'Pretendard & 딥 블루 기반',
       title2: '디자인 시스템',
-      desc: '브랜드 토큰 생성부터 83개 UI 컴포넌트, 23개 실전 블록, UX 가이드 문서까지 로그인 없이 바로 편집하고 복사할 수 있는 내부 디자인 시스템 워크스페이스입니다.',
+      desc: '브랜드 토큰 생성부터 85개 UI 컴포넌트, 23개 실전 블록, UX 가이드 문서까지 로그인 없이 바로 편집하고 복사할 수 있는 내부 디자인 시스템 워크스페이스입니다.',
       ctaPrimary: '브랜드 생성기 열기',
       ctaSecondary: '컴포넌트 둘러보기',
       quick: [
         { href: '#/brand', icon: 'palette', title: '브랜드 생성기', desc: '강조색·톤·서체·라운드·아이콘 굵기를 실시간으로 편집하고 CSS/JSON으로 내보내세요.' },
-        { href: '#/components', icon: 'layers', title: 'UI 컴포넌트 (83)', desc: '입력·탐색·상태·데이터·즐거움 5개 카테고리 전 항목과 Do/Don\'t 가이드.' },
+        { href: '#/components', icon: 'layers', title: 'UI 컴포넌트 (85)', desc: '입력·탐색·상태·데이터·즐거움 5개 카테고리 전 항목과 Do/Don\'t 가이드.' },
         { href: '#/blocks', icon: 'grid', title: 'UI 블록 (23)', desc: '랜딩·계정·업무 화면 패턴을 데스크톱과 모바일 뷰로 즉시 미리보기.' },
         { href: '#/docs/elements/colors', icon: 'book', title: '문서 & 가이드', desc: '색상·타이포그래피·간격 등 기본 요소 8종과 UX 원칙 문서.' },
       ],
@@ -44,7 +44,7 @@ export const I18N = {
     },
     components: {
       title: 'UI 컴포넌트 갤러리',
-      desc: '입력·탐색·상태·데이터·즐거움 5개 카테고리 총 83개 컴포넌트를 검색하고, 라이브 미리보기와 사용 가이드를 확인하세요.',
+      desc: '입력·탐색·상태·데이터·즐거움 5개 카테고리 총 85개 컴포넌트를 검색하고, 라이브 미리보기와 사용 가이드를 확인하세요.',
       all: '전체',
       searchPlaceholder: '컴포넌트 검색...',
       copyPrompt: '프롬프트 복사',
