@@ -125,10 +125,11 @@ export function renderComponentPreview(item, lang = 'ko') {
     case 'time-picker':
       return `<input class="input" type="time" value="14:30" style="max-width:160px" />`;
     case 'voice-recorder':
-      return `<button class="btn btn-primary btn-pill" data-toast="${isKo ? '녹음 상태 전환' : 'Recording toggled'}">${icon('mic', 16)} ${isKo ? '음성 기록 시작' : 'Record audio'}</button>`;
+      return `<button type="button" class="btn btn-primary btn-pill voice-btn recording" data-toggle-voice><span class="eq-bars"><span></span><span></span><span></span><span></span></span> ${isKo ? '녹음 중 · 00:14' : 'Recording · 00:14'}</button>`;
     case 'signature-input':
-      return `<div style="width:240px;height:96px;border:1.5px dashed var(--border-strong);border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--primary)">
-        <svg viewBox="0 0 180 56" width="160" height="50"><path d="M12,40 C30,10 42,48 56,28 C66,14 74,42 92,30 C110,18 122,40 164,24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      return `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <canvas width="260" height="104" data-sig-pad style="border:1.5px dashed var(--border-strong);border-radius:14px;background:var(--bg);cursor:crosshair;touch-action:none"></canvas>
+        <button type="button" class="btn btn-ghost btn-sm" data-sig-clear>${isKo ? '서명 지우기' : 'Clear'}</button>
       </div>`;
     case 'file-drop':
       return `<div style="width:100%;max-width:260px;padding:22px;border:1.5px dashed var(--primary);border-radius:16px;background:var(--primary-tint);text-align:center;font-size:13px;color:var(--primary)">
@@ -165,13 +166,12 @@ export function renderComponentPreview(item, lang = 'ko') {
         <div style="padding-left:14px;color:var(--primary)">• tokens.css</div>
         <div style="padding-left:14px;color:var(--muted)">• components.js</div>
       </div>`;
-    case 'carousel':
-    case 'dot-pagination':
     case 'playback-pagination':
       return `<div style="display:flex;align-items:center;gap:8px">
-        <span style="width:22px;height:7px;border-radius:99px;background:var(--primary)"></span>
-        <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
-        <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
+        <span class="playback-dot-active"></span>
+        <span style="width:8px;height:8px;border-radius:99px;background:var(--border-strong)"></span>
+        <span style="width:8px;height:8px;border-radius:99px;background:var(--border-strong)"></span>
+        <span style="width:8px;height:8px;border-radius:99px;background:var(--border-strong)"></span>
       </div>`;
     case 'segmented-progress':
       return `<div style="display:flex;gap:6px;width:220px"><span style="flex:1;height:7px;border-radius:99px;background:var(--primary)"></span><span style="flex:1;height:7px;border-radius:99px;background:var(--primary)"></span><span style="flex:1;height:7px;border-radius:99px;background:var(--border-strong)"></span></div>`;
@@ -202,22 +202,52 @@ export function renderComponentPreview(item, lang = 'ko') {
       return `<table class="ds-table" style="max-width:300px;background:var(--bg);border-radius:10px;overflow:hidden;border:1px solid var(--border)"><thead><tr><th>${isKo ? '모듈' : 'Module'}</th><th>${isKo ? '상태' : 'Status'}</th></tr></thead><tbody><tr><td>Brand</td><td><span class="ds-badge success">OK</span></td></tr><tr><td>Tokens</td><td><span class="ds-badge">v1.0</span></td></tr></tbody></table>`;
     case 'contributions':
       return `<div style="display:grid;grid-template-columns:repeat(10,14px);gap:4px">${Array.from({length:30},(_,i)=>{const lvl=(i*7)%4;const op=[0.14,0.35,0.68,1][lvl];return `<span style="width:14px;height:14px;border-radius:3px;background:var(--primary);opacity:${op}"></span>`;}).join('')}</div>`;
+    case 'carousel':
+    case 'dot-pagination':
+      return `<div style="display:flex;align-items:center;gap:8px">
+        <span style="width:22px;height:7px;border-radius:99px;background:var(--primary)"></span>
+        <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
+        <span style="width:7px;height:7px;border-radius:99px;background:var(--border-strong)"></span>
+      </div>`;
     case 'gradient-bloom':
-      return `<div class="bloom-box">MERIDIAN</div>`;
+      return `<div class="bloom-stage"><span class="bloom-orb a"></span><span class="bloom-orb b"></span><span class="bloom-orb c"></span><div class="bloom-box">MERIDIAN</div></div>`;
     case 'metal-glow':
-      return `<div class="metal-box">${isKo ? '메탈릭 글로우' : 'Metallic Glow'}</div>`;
+      return `<div class="metal-glow-wrap"><div class="metal-box"><span class="metal-text">${isKo ? '메탈릭 글로우' : 'Metallic Glow'}</span></div></div>`;
+    case 'inline-icon-cycling':
+      return `<div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;text-align:center">${isKo ? '팀의' : 'Build'} <span class="icon-cycle-pill" data-icon-cycle>${icon('sparkles', 18)}</span> ${isKo ? '생산성을 높이다' : 'faster'}</div>`;
+    case 'stamp-stickers':
+      return `<div class="stamp-pad" data-stamp-pad><span style="font-size:13px;color:var(--muted);pointer-events:none">${isKo ? '여기를 클릭해 우표 붙이기' : 'Click to place stamp'}</span></div>`;
+    case 'action-morph':
+      return `<div class="morph-wrap">
+        <button type="button" class="btn btn-primary btn-pill" data-morph-toggle>${icon('plus', 15)} ${isKo ? '빠른 작업' : 'Quick action'}</button>
+        <div class="morph-panel" hidden>
+          <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start" data-toast="${isKo ? '새 토큰 추가' : 'New token'}">${icon('palette', 14)} ${isKo ? '새 컬러 토큰' : 'New color token'}</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start" data-toast="${isKo ? '컴포넌트 복제' : 'Duplicate UI'}">${icon('layers', 14)} ${isKo ? '컴포넌트 복제' : 'Duplicate UI'}</button>
+        </div>
+      </div>`;
+    case 'glass-tabbar':
+      return `<div class="glass-tabbar" data-glass-tabs>
+        <button type="button" class="active">${isKo ? '홈' : 'Home'}</button>
+        <button type="button">${isKo ? '탐색' : 'Explore'}</button>
+        <button type="button">${isKo ? '보관함' : 'Saved'}</button>
+      </div>`;
     case 'liquid-glass':
-      return `<div style="padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--primary),#60a5fa)"><div class="liquid-glass-card"><strong>Liquid Glass</strong></div></div>`;
+      return `<div class="liquid-stage"><div class="liquid-glass-card">${icon('sparkles', 18)} <span>Liquid Glass</span></div></div>`;
     case 'like-burst':
-      return `<button class="btn btn-outline btn-pill" data-counter-btn>${icon('heart', 16)} <span class="tabular-nums">24</span></button>`;
+      return `<button type="button" class="btn btn-outline btn-pill" data-burst-btn="heart" style="gap:7px">${icon('heart', 16)} <span class="tabular-nums">24</span></button>`;
     case 'clap':
-      return `<button class="btn btn-primary btn-pill" data-counter-btn>👏 <span class="tabular-nums">12</span></button>`;
+      return `<button type="button" class="btn btn-primary btn-pill" data-burst-btn="clap" style="gap:7px">👏 <span class="tabular-nums">12</span></button>`;
     case 'completion':
-      return `<div style="width:52px;height:52px;border-radius:50%;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center">${icon('check', 26)}</div>`;
+      return `<div class="check-ring">${icon('check', 30)}</div>`;
     case 'confetti':
-      return `<button class="btn btn-primary btn-pill" data-toast="${isKo ? '축하합니다! 작업이 완료되었습니다.' : 'Celebration triggered!'}">🎉 ${isKo ? '완료 축하' : 'Celebrate'}</button>`;
+      return `<button type="button" class="btn btn-primary btn-pill" data-confetti-btn>🎉 ${isKo ? '완료 축하 터뜨리기' : 'Launch confetti'}</button>`;
     case 'progressive-blur':
-      return `<div style="position:relative;width:220px;height:96px;border-radius:14px;background:linear-gradient(135deg,var(--primary),#0F172A);overflow:hidden;color:#fff;padding:14px;font-weight:700">Deep Blue<div style="position:absolute;inset:auto 0 0 0;height:44px;backdrop-filter:blur(8px);background:linear-gradient(transparent,rgba(15,23,42,0.5))"></div></div>`;
+      return `<div class="pblur-stage">
+        <div class="pblur-art"><strong>Deep Blue Optics</strong><p style="margin-top:6px;opacity:0.85">Pretendard Variable · 1.55 line height · multi-layer blur mask fading cleanly to the edge.</p></div>
+        <div class="pblur-layer" style="height:78px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);background:linear-gradient(transparent,rgba(2,6,23,0.18))"></div>
+        <div class="pblur-layer" style="height:50px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:linear-gradient(transparent,rgba(2,6,23,0.34))"></div>
+        <div class="pblur-layer" style="height:28px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:linear-gradient(transparent,rgba(2,6,23,0.52))"></div>
+      </div>`;
     default:
       return `<div class="surface-card" style="padding:18px 24px;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--primary)">${icon('sparkles', 20)} <span>${isKo ? item.ko : item.en}</span></div>`;
   }
