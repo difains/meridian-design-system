@@ -239,13 +239,23 @@ export function renderComponentPreview(item, lang = 'ko') {
       return `<div class="chrome-orb-shell"><canvas class="chrome-orb-canvas" data-chrome-orb></canvas></div>`;
     case 'inline-icon-cycling':
       return `<div class="cycle-sentence">${isKo ? '작은 아이디어' : 'Small ideas'}<span class="cycle-emoji" data-emoji-cycle="a">✨</span>${isKo ? '가 모여<br>더 좋은 경험' : ' build<br>better'}<span class="cycle-emoji" data-emoji-cycle="b">💛</span>${isKo ? '을 만듭니다.' : ' craft.'}</div>`;
-    case 'stamp-stickers':
-      return `<div class="postage-pad" data-stamp-pad>
-        <svg class="postage-outline" width="96" height="118" viewBox="0 0 96 118" fill="none" aria-hidden="true">
-          <path d="M12 6 H84 A6 6 0 0 1 90 12 V106 A6 6 0 0 1 84 112 H12 A6 6 0 0 1 6 106 V12 A6 6 0 0 1 12 6 Z" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4"/>
-          <path d="M48 51 V67 M40 59 H56" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
+    case 'stamp-stickers': {
+      const hSeg = 'h2 a4 4 0 0 0 8 0 h2 '.repeat(7);
+      const vSeg = 'v2 a4 4 0 0 0 0 8 v2 '.repeat(9);
+      const hBack = 'h-2 a4 4 0 0 0 -8 0 h-2 '.repeat(7);
+      const vBack = 'v-2 a4 4 0 0 0 0 -8 v-2 '.repeat(9);
+      return `<div style="position:relative;width:100%">
+        <button type="button" class="stamp-surface" data-stamp-surface aria-label="${isKo ? '우표 붙이기' : 'Add a stamp'}">
+          <span class="stamp-empty" data-stamp-empty aria-hidden="true">
+            <svg class="stamp-outline" viewBox="0 0 100 124" fill="none">
+              <path d="M8 8 ${hSeg}${vSeg}${hBack}${vBack}Z" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span class="stamp-empty-add">${icon('plus', 20)}</span>
+          </span>
+        </button>
+        <button type="button" class="stamp-reset-btn" data-stamp-reset hidden>${isKo ? '초기화' : 'Reset'}</button>
       </div>`;
+    }
     case 'action-morph':
       return `<div class="morph-stage">
         <div class="morph-panel" hidden>
@@ -272,6 +282,10 @@ export function renderComponentPreview(item, lang = 'ko') {
       return `<button type="button" data-burst-btn="heart" style="display:inline-flex;align-items:center;gap:6px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Like">${icon('heart', 20)} <span class="tabular-nums"></span></button>`;
     case 'clap':
       return `<button type="button" data-burst-btn="clap" style="display:inline-flex;align-items:center;gap:7px;color:var(--fg-secondary);font-size:15px;font-weight:600;padding:10px 14px" aria-label="Clap">👏 <span class="tabular-nums">0</span></button>`;
+    case 'magnetic-button':
+      return `<button type="button" class="btn btn-primary btn-pill mag-btn" data-mag-btn>${icon('sparkles', 15)} ${isKo ? '가까이 움직여 보세요' : 'Move closer'}</button>`;
+    case 'text-shimmer':
+      return `<div class="shimmer-text">${isKo ? '생각하는 인터페이스를 만듭니다' : 'Crafting thoughtful interfaces'}</div>`;
     case 'completion':
       return `<div class="check-ring-solid">${icon('check', 26)}</div>`;
     case 'confetti':
